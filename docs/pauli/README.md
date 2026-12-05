@@ -41,6 +41,7 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/index.html`, `style.css`, `app.js` | El juego. Lienzo fijo de 1080×1920 que se escala y rota solo. |
 | `public/pauli/assets/inicio.jpg` | Pantalla de inicio que mandó el usuario ("Pauli cumple 8", del Drive). |
 | `public/pauli/assets/fondo.jpg`, `nena.png`, `caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del mock del juego: cielo y ciudad, Pauli de espaldas, obstáculos y cara para el marcador. |
+| `public/pauli/assets/nick.png`, `judy.png` | Nick y Judy recortados de imágenes que mandó el usuario. Arte de Disney: solo para el cumple, uso privado. Se apagan en Juego → "Nick y Judy en la vereda". |
 | `public/pauli/assets/fonts/` | Tipografía Fredoka (licencia OFL incluida). |
 | `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 1.0. |
 | `tools/pauli-apk/` | Contenedor Android (copia del de Pilar, paquete `com.playapp.pauli`) y `build.sh`. |

@@ -13,6 +13,7 @@ window.PAULI_CONFIG = {
     obstaculos: 5,          /* 1 (pocos) a 10 (muchos) */
     monedas: 6,             /* 1 (pocas) a 10 (muchas) */
     rampas: true,           /* rampas que dan un salto largo */
+    personajes: true,       /* Nick y Judy parados en la vereda */
     puntosMoneda: 10,
     puntosMetro: 1,         /* puntos por cada 10 metros recorridos */
     pedirNombre: true,      /* al terminar, cargar el nombre con el teclado en pantalla */

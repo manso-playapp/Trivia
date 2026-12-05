@@ -54,7 +54,7 @@
 
   /* ---------- imágenes ---------- */
   var IMG = {};
-  ['fondo.jpg', 'nena.png', 'caja.png', 'valla.png', 'cono.png', 'avatar.png'].forEach(function (n) {
+  ['fondo.jpg', 'nena.png', 'caja.png', 'valla.png', 'cono.png', 'avatar.png', 'nick.png', 'judy.png'].forEach(function (n) {
     var im = new Image(); im.src = 'assets/' + n; IMG[n.split('.')[0]] = im;
   });
   function lista(im) { return im && im.complete && im.naturalWidth > 0; }
@@ -118,6 +118,16 @@
     g.beginPath(); g.moveTo(108, 340); g.lineTo(148, 310); g.lineTo(188, 340); g.fill();
     g.fillStyle = '#4a1d8a'; g.fillRect(108, 165, 80, 10);
     huella(g, 148, 250, 52, '#e8d8ff');
+  });
+  /* Cantero de piedra con flores: tapa a Judy de la cintura para abajo. */
+  var CANTERO = lienzo(400, 220, function (g) {
+    var gr = g.createLinearGradient(0, 60, 0, 220); gr.addColorStop(0, '#e9dde6'); gr.addColorStop(1, '#a8929f');
+    g.fillStyle = gr; g.fillRect(10, 70, 380, 150);
+    g.fillStyle = '#f7eef4'; g.fillRect(0, 60, 400, 22);
+    g.fillStyle = '#4f8a3c';
+    for (var i = 0; i < 14; i++) { g.beginPath(); g.arc(25 + i * 27, 62, 30, Math.PI, 0); g.fill(); }
+    var cs = ['#ff7ac8', '#ffd84a', '#ffffff', '#b47cf0', '#ff9a5a'];
+    for (i = 0; i < 26; i++) { g.fillStyle = cs[i % 5]; g.beginPath(); g.arc(18 + (i * 61) % 370, 30 + (i * 23) % 34, 9, 0, 7); g.fill(); }
   });
   /* Banco y cantero: detalles de vereda. */
   var BANCO = lienzo(300, 160, function (g) {
@@ -439,6 +449,15 @@
       l.push({ z: z + 1.5, x: 3.1, img: ARBOLES[Math.floor(b * 4)], w: 1.7 + b * 0.5, h: 2.5 + b * 0.7, espejo: b > 0.5 });
     });
     cada(d, 21, 10, function (z, i) { l.push({ z: z, x: (i % 2 ? 2.45 : -2.45), img: BANCO, w: 0.9, h: 0.48 }); });
+    /* Nick y Judy en la vereda; saltan cuando Pauli pasa cerca */
+    if (AJ.personajes) cada(d, 26, 20, function (z, i) {
+      var lado = azar(i + 900) < 0.5 ? -1 : 1, salto = z < 9 && z > -1 ? Math.abs(Math.sin(Date.now() / 140)) * 0.18 : 0;
+      if (i % 2 && lista(IMG.nick)) l.push({ z: z, x: lado * 2.5, img: IMG.nick, w: 1.18, h: 1.76, alt: salto, espejo: lado > 0 });
+      else if (lista(IMG.judy)) {
+        l.push({ z: z + 0.2, x: lado * 2.55, img: IMG.judy, w: 0.66, h: 1.38, alt: 0.15 + salto, espejo: lado < 0 });
+        l.push({ z: z, x: lado * 2.55, img: CANTERO, w: 1.2, h: 0.66 });
+      }
+    });
     return l;
   }
   /* Frentes de edificios con locales y toldos, en perspectiva, a cada lado de la vereda. */
@@ -609,7 +628,7 @@
     for (i = 0; i < todo.length; i++) {
       var e = todo[i];
       if (!nena && e.z < -0.1) { dibujarNena(); nena = true; }
-      if (e.img) { sprite(e.img, e.x, e.z, e.w, e.h, 0, e.espejo); continue; }
+      if (e.img) { sprite(e.img, e.x, e.z, e.w, e.h, e.alt || 0, e.espejo); continue; }
       o = e.o; z = e.z;
       if (o.tipo === 'moneda') dibujarMoneda(o, z);
       else if (o.tipo === 'rampa') dibujarRampa(o, z);
@@ -801,6 +820,7 @@
       f.push(num('Obstáculos', 'obstaculos', 1, 10, 1, function (v) { return v + ' / 10'; }));
       f.push(num('Monedas', 'monedas', 1, 10, 1, function (v) { return v + ' / 10'; }));
       f.push(bool('Rampas de salto largo', 'rampas'));
+      f.push(bool('Nick y Judy en la vereda', 'personajes'));
       f.push(sec('Puntaje'));
       f.push(num('Puntos por moneda', 'puntosMoneda', 0, 100, 1));
       f.push(num('Puntos cada 10 m', 'puntosMetro', 0, 20, 1));
