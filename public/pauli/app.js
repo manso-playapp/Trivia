@@ -195,7 +195,7 @@
   function pintarInicio() {
     $('b-jugar').className = 'btn grande' + (inicioSel === 0 ? ' sel' : '');
     $('b-ranking').className = 'btn chico' + (inicioSel === 1 ? ' sel' : '');
-    $('inicio-ayuda').innerHTML = est.modo === 'tactil' ? 'Tocá JUGAR' : 'Apretá el botón del centro para jugar';
+    $('inicio-ayuda').innerHTML = est.modo === 'tactil' ? 'Tocá JUGAR' : window.Android ? 'Apretá el botón del centro para jugar' : 'Teclado: flechas para moverte · Enter salta · Esc pausa';
   }
 
   /* =====================================================================
@@ -990,6 +990,8 @@
   /* ---------- arranque ---------- */
   ajustar();
   ir('inicio');
+  /* en una computadora no hace falta elegir orientación: el Fire TV es el que emite siempre en horizontal */
+  if ((est.rot === null || est.rot === undefined) && !window.Android) { est.rot = 0; guardar(); ajustar(); }
   if (est.rot === null || est.rot === undefined) pedirOrientacion();
   raf(bucle);
   /* para probar desde la consola del navegador */
