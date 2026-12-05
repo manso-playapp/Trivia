@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pauli corre</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="juego" width="1080" height="1920"></canvas>
+
+  <div id="inicio" class="capa">
+    <img id="inicio-img" src="assets/inicio.jpg" alt="">
+    <div id="inicio-botones">
+      <div class="btn grande sel" id="b-jugar">JUGAR</div>
+      <div class="btn chico" id="b-ranking">🏆 Ranking</div>
+    </div>
+    <div id="inicio-ayuda"></div>
+  </div>
+
+  <div id="pausa" class="capa oscura oculto">
+    <div class="caja-modal">
+      <div class="titulo">Pausa</div>
+      <div class="btn sel" data-acc="seguir">Seguir jugando</div>
+      <div class="btn" data-acc="terminar">Terminar partida</div>
+    </div>
+  </div>
+
+  <div id="fin" class="capa oscura oculto">
+    <div class="fin-titulo" id="fin-titulo">¡Llegaste!</div>
+    <div class="fin-puntos" id="fin-puntos">0</div>
+    <div class="fin-det" id="fin-det"></div>
+    <div id="fin-nombre-caja">
+      <div class="fin-pide">Escribí tu nombre</div>
+      <div class="fin-nombre" id="fin-nombre"></div>
+      <div id="teclado"></div>
+    </div>
+  </div>
+
+  <div id="ranking" class="capa oscura oculto">
+    <div class="rk-titulo">🏆 Ranking</div>
+    <div id="rk-lista"></div>
+    <div id="rk-tuyo"></div>
+    <div class="btn sel" id="b-rk-volver">Volver al inicio</div>
+  </div>
+
+  <div id="pin" class="capa oscura oculto">
+    <div class="caja-modal">
+      <div class="titulo">PIN del operador</div>
+      <div class="fin-nombre" id="pin-txt"></div>
+      <div id="teclado-pin"></div>
+    </div>
+  </div>
+
+  <div id="admin" class="capa oculto"></div>
+
+</div>
+<div id="orientar" class="oculto">
+  <div class="op" data-rot="0"><div class="op-in"><b>Apretá OK</b><span>si leés esto derecho</span><span>flechas para elegir, o tocá acá</span></div></div>
+  <div class="op" data-rot="90"><div class="op-in"><b>Apretá OK</b><span>si leés esto derecho</span><span>flechas para elegir, o tocá acá</span></div></div>
+  <div class="op" data-rot="270"><div class="op-in"><b>Apretá OK</b><span>si leés esto derecho</span><span>flechas para elegir, o tocá acá</span></div></div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
