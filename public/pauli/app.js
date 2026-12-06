@@ -386,9 +386,10 @@
   var gradCalle = null, gradVereda = null, gradNiebla = null;
   function gradientes() {
     gradCalle = ctx.createLinearGradient(0, HORIZ, 0, 1920);
-    gradCalle.addColorStop(0, '#a796b4'); gradCalle.addColorStop(0.12, '#7a6a8c'); gradCalle.addColorStop(1, '#4e4360');
+    /* sendero rosado claro y pasto del parque, más claros a lo lejos */
+    gradCalle.addColorStop(0, '#f6e2d8'); gradCalle.addColorStop(0.15, '#efcfc4'); gradCalle.addColorStop(1, '#d9a79c');
     gradVereda = ctx.createLinearGradient(0, HORIZ, 0, 1920);
-    gradVereda.addColorStop(0, '#e6cbd8'); gradVereda.addColorStop(0.2, '#c9a8bf'); gradVereda.addColorStop(1, '#a1809c');
+    gradVereda.addColorStop(0, '#b9e39a'); gradVereda.addColorStop(0.15, '#8fd068'); gradVereda.addColorStop(1, '#4f9a3a');
     var yl = yPiso(ZLEJOS);
     gradNiebla = ctx.createLinearGradient(0, yl, 0, yl + 170);
     gradNiebla.addColorStop(0, 'rgba(196,212,242,.75)'); gradNiebla.addColorStop(1, 'rgba(196,212,242,0)');
@@ -400,33 +401,27 @@
     ctx.lineTo(CX + x2b * s2, y2); ctx.lineTo(CX + x2a * s2, y2);
     ctx.closePath(); ctx.fill();
   }
+  /* Parque: pasto con franjas de corte, un sendero con borde de piedra y juntas que avanzan. */
   function dibujarPiso(d) {
-    /* vereda y canteros de fondo */
     ctx.fillStyle = gradVereda; ctx.fillRect(0, HORIZ, 1080, 1920 - HORIZ);
-    var k, z, per = 2.4, off = d % per;
-    ctx.fillStyle = 'rgba(90,50,90,.16)';
-    for (k = 0; k < 34; k++) { z = k * per - off; if (z < ZCERCA || z > ZLEJOS) continue; quad(-40, -1.75, z, -40, -1.75, z + 0.12); quad(1.75, 40, z, 1.75, 40, z + 0.12); }
-    /* franja de pasto donde van los árboles */
-    ctx.fillStyle = '#6aa84f'; quad(-3.6, -2.6, ZCERCA, -3.6, -2.6, ZLEJOS); quad(2.6, 3.6, ZCERCA, 2.6, 3.6, ZLEJOS);
-    ctx.fillStyle = '#4c8a3a'; quad(-2.66, -2.6, ZCERCA, -2.66, -2.6, ZLEJOS); quad(2.6, 2.66, ZCERCA, 2.6, 2.66, ZLEJOS);
-    quad(-3.6, -3.54, ZCERCA, -3.6, -3.54, ZLEJOS); quad(3.54, 3.6, ZCERCA, 3.54, 3.6, ZLEJOS);
-    /* cordón */
-    ctx.fillStyle = '#efe0ea'; quad(-1.82, -1.62, ZCERCA, -1.82, -1.62, ZLEJOS); quad(1.62, 1.82, ZCERCA, 1.62, 1.82, ZLEJOS);
-    /* asfalto */
-    ctx.fillStyle = gradCalle; quad(-1.62, 1.62, ZCERCA, -1.62, 1.62, ZLEJOS);
-    /* líneas */
-    ctx.fillStyle = 'rgba(255,255,255,.85)'; quad(-1.52, -1.47, ZCERCA, -1.52, -1.47, ZLEJOS); quad(1.47, 1.52, ZCERCA, 1.47, 1.52, ZLEJOS);
-    per = 5; off = d % per;
-    for (k = 0; k < 17; k++) {
-      z = k * per - off; if (z + 2.2 < ZCERCA || z > ZLEJOS) continue;
-      var z1 = Math.max(ZCERCA, z), z2 = z + 2.2;
-      quad(-0.54, -0.46, z1, -0.54, -0.46, z2); quad(0.46, 0.54, z1, 0.46, 0.54, z2);
-    }
-    /* rayas de velocidad sobre el asfalto */
-    if (J && J.v > 12) {
-      ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.12, (J.v - 12) * 0.012) + ')';
-      per = 3.7; off = (d * 1.3) % per;
-      for (k = 0; k < 6; k++) { z = k * per - off; if (z < ZCERCA) continue; var xx = ((k * 37) % 7) / 7 * 2.6 - 1.3; quad(xx, xx + 0.02, z, xx, xx + 0.02, z + 1.5); }
+    var k, z, per, off;
+    /* franjas de pasto cortado, más claras y más oscuras, que avanzan */
+    per = 6; off = d % per; ctx.fillStyle = 'rgba(255,255,255,.07)';
+    for (k = 0; k < 13; k++) { z = k * per - off; if (z + 3 < ZCERCA || z > ZLEJOS) continue; quad(-60, -2.05, Math.max(ZCERCA, z), -60, -2.05, z + 3); quad(2.05, 60, Math.max(ZCERCA, z), 2.05, 60, z + 3); }
+    /* borde de pasto más oscuro junto al sendero */
+    ctx.fillStyle = 'rgba(40,110,40,.35)'; quad(-2.6, -2.05, ZCERCA, -2.6, -2.05, ZLEJOS); quad(2.05, 2.6, ZCERCA, 2.05, 2.6, ZLEJOS);
+    /* sendero con borde de piedra */
+    ctx.fillStyle = '#fff6ee'; quad(-2.05, -1.8, ZCERCA, -2.05, -1.8, ZLEJOS); quad(1.8, 2.05, ZCERCA, 1.8, 2.05, ZLEJOS);
+    ctx.fillStyle = gradCalle; quad(-1.8, 1.8, ZCERCA, -1.8, 1.8, ZLEJOS);
+    /* juntas del sendero que avanzan */
+    per = 1.6; off = d % per; ctx.fillStyle = 'rgba(150,90,100,.22)';
+    for (k = 0; k < 45; k++) { z = k * per - off; if (z < ZCERCA || z > ZLEJOS) continue; quad(-1.8, 1.8, z, -1.8, 1.8, z + 0.06); }
+    /* guía suave de carriles */
+    per = 4; off = d % per; ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (k = 0; k < 19; k++) {
+      z = k * per - off; if (z + 1.6 < ZCERCA || z > ZLEJOS) continue;
+      var z1 = Math.max(ZCERCA, z), z2 = z + 1.6;
+      quad(-0.45, -0.39, z1, -0.45, -0.39, z2); quad(0.39, 0.45, z1, 0.39, 0.45, z2);
     }
   }
   /* Azar fijo por posición: la misma cuadra siempre se ve igual. */
@@ -437,22 +432,34 @@
     for (; ; i++) { z = i * per + off - d; if (z > ZLEJOS) break; if (z > -2.4) fn(z, i); }
   }
   /* Faroles y árboles a los costados. */
+  /* Faroles junto al sendero, dos filas de árboles a cada lado y una línea de árboles quieta al fondo que tapa el horizonte. */
   function decorados(d) {
-    var l = [];
+    var l = [], x;
     cada(d, 14, 0, function (z) {
-      l.push({ z: z, x: -2.15, img: IMG.farol, w: 0.72, h: 2.6 });
-      l.push({ z: z, x: 2.15, img: IMG.farol, w: 0.72, h: 2.6, espejo: true });
+      l.push({ z: z, x: -2.85, img: IMG.farol, w: 0.72, h: 2.6 });
+      l.push({ z: z + 7, x: 2.85, img: IMG.farol, w: 0.72, h: 2.6, espejo: true });
     });
-    cada(d, 4.8, 2.4, function (z) {
-      l.push({ z: z, x: -3.85, img: IMG.maceta, w: 0.62, h: 0.85 });
-      l.push({ z: z + 2.4, x: 3.85, img: IMG.maceta, w: 0.62, h: 0.85, espejo: true });
+    cada(d, 9, 4, function (z) {
+      l.push({ z: z, x: -3.4, img: IMG.maceta, w: 0.62, h: 0.85 });
+      l.push({ z: z + 4.5, x: 3.4, img: IMG.maceta, w: 0.62, h: 0.85, espejo: true });
     });
-    cada(d, 7, 3.5, function (z, i) {
-      var a = azar(i), b = azar(i + 500);
-      var ia = a < 0.6 ? IMG.arbol1 : IMG.arbol2, ib = b < 0.6 ? IMG.arbol1 : IMG.arbol2, ha = 3.3 + a * 0.8, hb = 3.3 + b * 0.8;
-      l.push({ z: z, x: -3.1, img: ia, w: ha * 0.72, h: ha, espejo: a > 0.5 });
-      l.push({ z: z + 1.5, x: 3.1, img: ib, w: hb * 0.72, h: hb, espejo: b > 0.5 });
-    });
+    function fila(per, off, xs, sem) {
+      cada(d, per, off, function (z, i) {
+        xs.forEach(function (xx, j) {
+          var a = azar(i * 3 + j * 17 + sem), im = a < 0.55 ? IMG.arbol1 : IMG.arbol2, h = 3.4 + a * 1.2;
+          l.push({ z: z + a * 2, x: xx + (a - 0.5) * 0.8, img: im, w: h * 0.72, h: h, espejo: a > 0.5 });
+        });
+      });
+    }
+    fila(6, 3, [-4.6, 4.6], 0);
+    fila(5, 0, [-8.5, 8.5], 300);
+    fila(7, 2, [-13, 13], 600);
+    /* línea del fondo: no avanza, está tan lejos que casi no se movería */
+    for (x = -46; x <= 46; x += 2.3) {
+      if (Math.abs(x) < 2.2) continue;
+      var a = azar(Math.round(x * 10) + 999), h2 = 4 + a * 1.5;
+      l.push({ z: ZLEJOS - 7 + a * 1.5, x: x, img: a < 0.5 ? IMG.arbol1 : IMG.arbol2, w: h2 * 0.75, h: h2, espejo: a > 0.5, sinSombra: true });
+    }
     return l;
   }
   /* Frentes de edificios con locales y toldos, en perspectiva, a cada lado de la vereda. */
@@ -642,7 +649,6 @@
     else { ctx.fillStyle = '#9ad0ff'; ctx.fillRect(0, 0, 1080, HORIZ); }
     dibujarPiso(d);
     /* bruma solo sobre el piso lejano, para que la calle se funda con la base de la ciudad */
-    edificios(d);
     if (!J) return;
     /* objetos de lejos a cerca, con la nena intercalada */
     var todo = decorados(d), i, o, z;
@@ -652,7 +658,7 @@
     for (i = 0; i < todo.length; i++) {
       var e = todo[i];
       if (!nena && e.z < -0.1) { dibujarNena(); nena = true; }
-      if (e.img) { sombra(e.x + (e.x > 0 ? -0.25 : 0.25), e.z - 0.2, e.w * 0.9, 1.4); sprite(e.img, e.x, e.z, e.w, e.h, 0, e.espejo); continue; }
+      if (e.img) { if (!e.sinSombra) sombra(e.x + (e.x > 0 ? -0.25 : 0.25), e.z - 0.2, e.w * 0.9, 1.4); sprite(e.img, e.x, e.z, e.w, e.h, 0, e.espejo); continue; }
       o = e.o; z = e.z;
       if (o.tipo === 'moneda') dibujarMoneda(o, z);
       else if (o.tipo === 'rampa') dibujarRampa(o, z);

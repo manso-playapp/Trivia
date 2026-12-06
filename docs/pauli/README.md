@@ -48,7 +48,7 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 1.0. |
 | `tools/pauli-apk/` | Contenedor Android (copia del de Pilar, paquete `com.playapp.pauli`) y `build.sh`. |
 
-Las monedas, corazones, rampas, la calle, las veredas y los edificios se dibujan por código en `app.js` (`casa()`: cajas con frente, costado, toldo, cornisa y ventanas). Se probaron fondos con la calle pintada en una imagen y frentes recortados de imágenes, y se descartaron: una imagen quieta no avanza, y los recortes se veían planos o se mezclaban mal con lo que se mueve.
+Las monedas, corazones, rampas, el sendero del parque y el pasto se dibujan por código en `app.js`. La función `casa()` (edificios por código) quedó en el código pero no se usa: se eligió un parque, como en la portada. Se probaron fondos con la calle pintada en una imagen y frentes recortados de imágenes, y se descartaron: una imagen quieta no avanza, y los recortes se veían planos o se mezclaban mal con lo que se mueve.
 
 ## Rearmar la APK
 
