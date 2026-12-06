@@ -413,6 +413,36 @@
   }
   /* Puente sobre la bahía: agua que se mueve, calzada con líneas de carril, veredas y baranda. Todo llega hasta la cima (ZC). */
   var BORDE = 2.5, CALZ = 1.62;
+  /* El puente sigue después de la cima: baja a un tramo más bajo y llega derecho hasta la ciudad, con sus torres. */
+  var BAJA = 3;
+  function Yb(z, h) { return HORIZ + esc_(z) * (CAM_H + BAJA - h); }
+  function tira(xa, xb, ha, hb, za, zb, color) {
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(CX + xa * esc_(za), Yb(za, ha)); ctx.lineTo(CX + xb * esc_(za), Yb(za, hb));
+    ctx.lineTo(CX + xb * esc_(zb), Yb(zb, hb)); ctx.lineTo(CX + xa * esc_(zb), Yb(zb, ha)); ctx.closePath(); ctx.fill();
+  }
+  function puenteLejos() {
+    var za = 36, zb = 900;
+    tira(-BORDE, BORDE, 0, 0, za, zb, '#c3aecb');
+    tira(-CALZ, CALZ, 0, 0, za, zb, '#8d80a3');
+    [-1, 1].forEach(function (l) { tira(l * BORDE, l * BORDE, 0.85, 1.05, za, zb, '#e2583e'); });
+    [70, 150, 300].forEach(function (z) {
+      var sc = esc_(z), yb = Yb(z, 0), yt = Yb(z, TH), w = Math.max(2, 0.42 * sc);
+      ctx.fillStyle = '#d9604a';
+      ctx.fillRect(CX - TX * sc - w / 2, yt, w, yb - yt); ctx.fillRect(CX + TX * sc - w / 2, yt, w, yb - yt);
+      ctx.fillRect(CX - TX * sc, yt, 2 * TX * sc, Math.max(1, 0.45 * sc));
+      ctx.fillRect(CX - TX * sc, Yb(z, TH - 2.4), 2 * TX * sc, Math.max(1, 0.45 * sc));
+    });
+    /* cables entre torres lejanas */
+    ctx.strokeStyle = '#d9604a'; ctx.lineWidth = 1.5;
+    [[36, 70], [70, 150], [150, 300], [300, 500]].forEach(function (t) {
+      [-1, 1].forEach(function (l) {
+        ctx.beginPath();
+        for (var j = 0; j <= 10; j++) { var z = t[0] + (t[1] - t[0]) * j / 10, u = j / 5 - 1, h = 1.4 + (TH - 1.6) * u * u; if (j === 0 && t[0] === 36) h = 1.4 + (TH - 1.6) * 0.2; var q = [CX + l * TX * esc_(z), Yb(z, h)]; if (j) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+        ctx.stroke();
+      });
+    });
+  }
   function dibujarPiso(d) {
     ctx.fillStyle = gradAgua; ctx.fillRect(0, HORIZ, 1080, 1920 - HORIZ);
     /* bruma suave donde el agua toca la orilla de la ciudad */
@@ -431,6 +461,7 @@
         ctx.fillRect(CX + x * sa, ya, 1.4 * sa, Math.max(1, 0.07 * sa));
       }
     }
+    puenteLejos();
     /* veredas y calzada */
     ctx.fillStyle = gradVereda; quad(-BORDE, BORDE, ZCERCA, -BORDE, BORDE, ZC);
     ctx.fillStyle = 'rgba(255,255,255,.55)'; quad(-CALZ - 0.08, -CALZ, ZCERCA, -CALZ - 0.08, -CALZ, ZC); quad(CALZ, CALZ + 0.08, ZCERCA, CALZ, CALZ + 0.08, ZC);
