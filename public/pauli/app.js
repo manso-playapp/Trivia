@@ -425,16 +425,16 @@
     var za = 36, zb = 900;
     tira(-BORDE, BORDE, 0, 0, za, zb, '#c3aecb');
     tira(-CALZ, CALZ, 0, 0, za, zb, '#8d80a3');
-    [-1, 1].forEach(function (l) { tira(l * BORDE, l * BORDE, 0.85, 1.05, za, zb, '#e2583e'); });
+    [-1, 1].forEach(function (l) { tira(l * BORDE, l * BORDE, 0.85, 1.05, za, zb, ACERO); });
     [70, 150, 300].forEach(function (z) {
       var sc = esc_(z), yb = Yb(z, 0), yt = Yb(z, TH), w = Math.max(2, 0.42 * sc);
-      ctx.fillStyle = '#d9604a';
+      ctx.fillStyle = '#6f9c8a';
       ctx.fillRect(CX - TX * sc - w / 2, yt, w, yb - yt); ctx.fillRect(CX + TX * sc - w / 2, yt, w, yb - yt);
       ctx.fillRect(CX - TX * sc, yt, 2 * TX * sc, Math.max(1, 0.45 * sc));
       ctx.fillRect(CX - TX * sc, Yb(z, TH - 2.4), 2 * TX * sc, Math.max(1, 0.45 * sc));
     });
     /* cables entre torres lejanas */
-    ctx.strokeStyle = '#d9604a'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#6f9c8a'; ctx.lineWidth = 1.5;
     [[36, 70], [70, 150], [150, 300], [300, 500]].forEach(function (t) {
       [-1, 1].forEach(function (l) {
         ctx.beginPath();
@@ -483,7 +483,7 @@
       z = k * per - off; if (z < ZCERCA || z > ZC) continue;
       pared(-BORDE, z, z + 0.1, 0.12, 0.95); pared(BORDE, z, z + 0.1, 0.12, 0.95);
     }
-    ctx.fillStyle = '#e2583e';
+    ctx.fillStyle = ACERO;
     pared(-BORDE, ZCERCA, ZC, 0.88, 1.02); pared(BORDE, ZCERCA, ZC, 0.88, 1.02);
   }
   /* Azar fijo por posición: la misma cuadra siempre se ve igual. */
@@ -495,23 +495,36 @@
   }
   /* Faroles sobre la baranda y torres del puente con sus cables. */
   var TORRE = 34, TX = 2.95, TH = 8.2;
+  /* Torre de acero verde: patas que se afinan hacia arriba, remate en punta, un arco que cruza la calle y bandas de remaches. */
+  var ACERO = '#5e8f7c', ACERO_O = '#3d6657', ACERO_C = '#9cc9b2';
   function torre(z) {
-    var s = esc_(z), yb = Y(z, 0), yt = Y(z, TH), w = 0.42 * s, i, lado, x;
+    var s = esc_(z), yb = Y(z, 0), yt = Y(z, TH), wb = 0.62 * s, wt = 0.34 * s, i, lado, x, k;
     for (i = 0; i < 2; i++) {
       lado = i ? 1 : -1; x = CX + lado * TX * s;
-      ctx.fillStyle = '#b8402c'; ctx.fillRect(x - w / 2 - lado * w * 0.35, yt, w * 0.35, yb - yt);
-      ctx.fillStyle = '#e2583e'; ctx.fillRect(x - w / 2, yt, w, yb - yt);
-      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x - w / 2, yt, w * 0.22, yb - yt);
+      ctx.fillStyle = ACERO_O; poli([[x - wb / 2 - lado * wb * 0.3, yb], [x - wt / 2 - lado * wt * 0.3, yt], [x - wt / 2, yt], [x - wb / 2, yb]]);
+      ctx.fillStyle = ACERO; poli([[x - wb / 2, yb], [x - wt / 2, yt], [x + wt / 2, yt], [x + wb / 2, yb]]);
+      ctx.fillStyle = 'rgba(255,255,255,.16)'; poli([[x - wb / 2, yb], [x - wt / 2, yt], [x - wt / 4, yt], [x - wb / 4, yb]]);
+      /* bandas de remaches */
+      ctx.fillStyle = ACERO_O;
+      for (k = 1; k < 6; k++) { var yk = yb + (yt - yb) * k / 6, wk = wb + (wt - wb) * k / 6; ctx.fillRect(x - wk / 2, yk, wk, Math.max(1, 0.07 * s)); }
+      /* remate en punta con farolito */
+      ctx.fillStyle = ACERO; poli([[x - wt * 0.6, yt], [x, yt - 0.9 * s], [x + wt * 0.6, yt]]);
+      ctx.fillStyle = '#ffe39a'; ctx.beginPath(); ctx.arc(x, yt - 0.95 * s, Math.max(1.5, 0.09 * s), 0, 7); ctx.fill();
     }
-    /* dos vigas que cruzan por arriba de la calle */
-    ctx.fillStyle = '#e2583e';
-    [TH - 0.5, TH - 2.4].forEach(function (h) { var y1 = Y(z, h), y2 = Y(z, h - 0.45); ctx.fillRect(CX - TX * s, y1, 2 * TX * s, y2 - y1); });
-    ctx.fillStyle = '#b8402c'; var yv = Y(z, TH - 0.95); ctx.fillRect(CX - TX * s, yv, 2 * TX * s, 0.06 * s);
+    /* arco que cruza por arriba de la calle y viga recta más abajo */
+    var ya = Y(z, TH - 0.6), r = TX * s, g = Math.max(2, 0.32 * s);
+    ctx.strokeStyle = ACERO; ctx.lineWidth = g; ctx.beginPath();
+    ctx.moveTo(CX - r, ya + 0.9 * s); ctx.quadraticCurveTo(CX, ya - 1.1 * s, CX + r, ya + 0.9 * s); ctx.stroke();
+    ctx.strokeStyle = ACERO_O; ctx.lineWidth = Math.max(1, g * 0.3); ctx.beginPath();
+    ctx.moveTo(CX - r, ya + 0.9 * s + g * 0.6); ctx.quadraticCurveTo(CX, ya - 1.1 * s + g * 0.6, CX + r, ya + 0.9 * s + g * 0.6); ctx.stroke();
+    var y1 = Y(z, TH - 2.6), y2 = Y(z, TH - 3.0);
+    ctx.fillStyle = ACERO; ctx.fillRect(CX - r, y1, 2 * r, y2 - y1);
+    ctx.fillStyle = ACERO_O; ctx.fillRect(CX - r, y2, 2 * r, Math.max(1, 0.06 * s));
   }
   /* Cable principal entre dos torres, con tensores verticales; lo que pasa la cima se recorta. */
   function cables(d, lejos) {
     var i0 = Math.floor((d - 4) / TORRE), i, j, lado, za, zb, z, h, n = 16, p;
-    ctx.strokeStyle = '#c9482f'; ctx.lineCap = 'round';
+    ctx.strokeStyle = ACERO_O; ctx.lineCap = 'round';
     for (i = i0; i * TORRE - d < ZLEJOS; i++) {
       za = i * TORRE - d; zb = za + TORRE;
       for (lado = -1; lado <= 1; lado += 2) {
