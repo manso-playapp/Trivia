@@ -575,7 +575,7 @@
     if (J && J.sacudon > 0) ctx.translate(rnd(-1, 1) * 22 * J.sacudon / 0.4, rnd(-1, 1) * 14 * J.sacudon / 0.4);
     var d = J ? J.d : (Date.now() / 1000) * 6;
     /* cielo y ciudad */
-    if (lista(IMG.fondo)) ctx.drawImage(IMG.fondo, -20, HORIZ - 640, 1120, 660);
+    if (lista(IMG.fondo)) ctx.drawImage(IMG.fondo, 0, HORIZ - 640, 1080, 660);
     else { ctx.fillStyle = '#9ad0ff'; ctx.fillRect(0, 0, 1080, HORIZ); }
     dibujarPiso(d);
     edificios(d);
