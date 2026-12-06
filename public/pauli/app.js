@@ -449,7 +449,7 @@
     if (!lista(img)) return;
     var iw = img.naturalWidth, ih = img.naturalHeight, z1 = Math.max(0.3, za), z2 = Math.min(ZLEJOS, zb);
     if (z2 <= z1) return;
-    var ancho = Math.abs(esc_(z1) - esc_(z2)) * Math.abs(x), n = Math.max(2, Math.min(28, Math.ceil(ancho / 18))), k;
+    var ancho = Math.abs(esc_(z1) - esc_(z2)) * Math.abs(x), n = Math.max(2, Math.min(70, Math.ceil(ancho / 6))), k;
     for (k = 0; k < n; k++) {
       var a = z1 + (z2 - z1) * k / n, b = z1 + (z2 - z1) * (k + 1) / n, sa = esc_(a), sb = esc_(b), sm = esc_((a + b) / 2);
       var ua = (a - za) / (zb - za), ub = (b - za) / (zb - za);
