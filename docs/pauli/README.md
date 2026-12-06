@@ -42,12 +42,13 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/assets/inicio.jpg` | Pantalla de inicio que mandó el usuario ("Pauli cumple 8", del Drive). |
 | `public/pauli/assets/fondo.jpg` | Cielo y ciudad del fondo. La calle, veredas, edificios, árboles y faroles se dibujan por código y avanzan en perspectiva. |
 | `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando), recortada del fondo verde. |
+| `public/pauli/assets/arbol1.png`, `arbol2.png`, `farol.png`, `banco.png`, `local1.png`, `local2.png`, `local3.png` | Decorados generados por el usuario sobre verde y recortados. Los locales se pegan en perspectiva sobre las paredes de los costados (`fachada()` en `app.js`); `local3` es la heladería, sacada de la lámina de muestras. |
 | `public/pauli/assets/caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del primer mock: obstáculos y cara para el marcador. |
 | `public/pauli/assets/fonts/` | Tipografía Fredoka (licencia OFL incluida). |
 | `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 1.0. |
 | `tools/pauli-apk/` | Contenedor Android (copia del de Pilar, paquete `com.playapp.pauli`) y `build.sh`. |
 
-Las monedas, corazones, rampas, la calle y los decorados se dibujan por código en `app.js`. Se probó un fondo fijo con la calle pintada, pero se descartó: con una imagen quieta el juego no avanza.
+Las monedas, corazones, rampas, la calle y las veredas se dibujan por código en `app.js`. Se probó un fondo fijo con la calle pintada, pero se descartó: con una imagen quieta el juego no avanza.
 
 ## Rearmar la APK
 
