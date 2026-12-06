@@ -54,7 +54,7 @@
 
   /* ---------- imágenes ---------- */
   var IMG = {};
-  ['fondo.jpg', 'pauli-corre.png', 'arbol1.png', 'arbol2.png', 'farol.png', 'local1.png', 'local2.png', 'local3.png', 'caja.png', 'valla.png', 'cono.png', 'avatar.png'].forEach(function (n) {
+  ['calle2.jpg', 'lejos.png', 'pauli-corre.png', 'arbol1.png', 'arbol2.png', 'farol.png', 'local1.png', 'local2.png', 'local3.png', 'caja.png', 'valla.png', 'cono.png', 'avatar.png'].forEach(function (n) {
     var im = new Image(); im.src = 'assets/' + n; IMG[n.split('.')[0]] = im;
   });
   function lista(im) { return im && im.complete && im.naturalWidth > 0; }
@@ -68,7 +68,7 @@
     var g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
     img['__' + color] = c; return c;
   }
-  function bruma(z) { return Math.max(0, Math.min(1, (z - 10) / (ZLEJOS - 10))) * 0.7; }
+  function bruma(z) { return 0; }
 
   /* Arte generado por código y guardado en lienzos auxiliares, para no redibujarlo en cada cuadro. */
   function lienzo(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
@@ -225,7 +225,9 @@
      Proyección: escala s = F / (z + Z0); y en pantalla = HORIZ + s * CAM_H.
      ===================================================================== */
   var cv = $('juego'), ctx = cv.getContext('2d');
-  var HORIZ = 630, CX = 540, CAM_H = 3.3, Z0 = 3, S0 = 342, F = S0 * Z0, ZLEJOS = 75, ZCERCA = -0.45;
+  /* Medidas tomadas de calle2.jpg (la calle de referencia del usuario): punto de fuga (540, 690) y ancho de la calle.
+     El mundo en movimiento se dibuja hasta ZLEJOS; más lejos se ve la propia imagen (lejos.png), que coincide en perspectiva. */
+  var HORIZ = 690, CX = 540, CAM_H = 2.08, Z0 = 3, S0 = 413, F = S0 * Z0, ZLEJOS = 30, ZCERCA = -1.6;
   function esc_(z) { return F / (z + Z0); }
   function yPiso(z) { return HORIZ + esc_(z) * CAM_H; }
 
@@ -542,7 +544,7 @@
   function dibujarNena() {
     var img = IMG['pauli-corre'];
     if (!lista(img)) return;
-    var fw = img.naturalWidth / 5, fh = img.naturalHeight, H = 1.42 * S0, W = H * fw / fh;
+    var fw = img.naturalWidth / 5, fh = img.naturalHeight, H = 1.2 * S0, W = H * fw / fh;
     var x = CX + J.px * S0, yb = yPiso(0) - J.py * S0;
     var cuadro = J.enAire ? 4 : (pantalla === 'juego' && !J.fin ? Math.floor(J.paso) % 4 : 0);
     sombra(J.px, 0, 0.7, J.py);
@@ -596,12 +598,13 @@
     var d = J ? J.d : (Date.now() / 1000) * 6;
     /* cielo y ciudad */
     /* la base de la ciudad se apoya justo donde termina la calle */
-    if (lista(IMG.fondo)) ctx.drawImage(IMG.fondo, 0, 0, 1080, yPiso(ZLEJOS) + 2);
+    if (lista(IMG.calle2)) ctx.drawImage(IMG.calle2, 0, 0, 1080, 1920);
     else { ctx.fillStyle = '#9ad0ff'; ctx.fillRect(0, 0, 1080, HORIZ); }
     dibujarPiso(d);
     /* bruma solo sobre el piso lejano, para que la calle se funda con la base de la ciudad */
-    ctx.fillStyle = gradNiebla; ctx.fillRect(0, yPiso(ZLEJOS), 1080, 170);
     edificios(d);
+    /* lo lejano de la imagen tapa el final del mundo en movimiento, con bordes suaves */
+    if (lista(IMG.lejos)) ctx.drawImage(IMG.lejos, 348, 0);
     if (!J) return;
     /* objetos de lejos a cerca, con la nena intercalada */
     var todo = decorados(d), i, o, z;
