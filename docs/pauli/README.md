@@ -40,15 +40,15 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/config.js` | Valores de fábrica de todos los ajustes. Si se cambian, cambiar también `id`. |
 | `public/pauli/index.html`, `style.css`, `app.js` | El juego. Lienzo fijo de 1080×1920 que se escala y rota solo. |
 | `public/pauli/assets/inicio.jpg` | Pantalla de inicio que mandó el usuario ("Pauli cumple 8", del Drive). |
-| `public/pauli/assets/calle2.jpg`, `lejos.png` | La calle de referencia generada por el usuario: es el fondo, y `lejos.png` es su tramo lejano (con bordes suaves) que se dibuja encima del final del mundo en movimiento. La perspectiva de `app.js` (`HORIZ`, `CX`, `CAM_H`, `ZLEJOS`) está medida sobre esta imagen: si se cambia, hay que volver a medir y rehacer `lejos.png`. |
+| `public/pauli/assets/fondo.jpg` | Cielo y ciudad lejana (generada por el usuario). Se apoya donde termina la calle. |
 | `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando), recortada del fondo verde. |
-| `public/pauli/assets/arbol1.png`, `arbol2.png`, `farol.png`, `local1.png`, `local2.png`, `local3.png` | Decorados generados por el usuario sobre verde y recortados. Los locales se pegan en perspectiva sobre las paredes de los costados (`fachada()` en `app.js`); `local3` es la heladería, sacada de la lámina de muestras; `local1` tiene un piso repetido para que sea más alto. Los toldos se recortan de cada imagen y se dibujan saliendo de la pared. `maceta.png` sale de la imagen del banco. |
+| `public/pauli/assets/arbol1.png`, `arbol2.png`, `farol.png`, `maceta.png` | Árboles, faroles y macetas generados por el usuario sobre verde y recortados. |
 | `public/pauli/assets/caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del primer mock: obstáculos y cara para el marcador. |
 | `public/pauli/assets/fonts/` | Tipografía Fredoka (licencia OFL incluida). |
 | `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 1.0. |
 | `tools/pauli-apk/` | Contenedor Android (copia del de Pilar, paquete `com.playapp.pauli`) y `build.sh`. |
 
-Las monedas, corazones, rampas, la calle y las veredas se dibujan por código en `app.js`. Se probó un fondo fijo con la calle pintada, pero se descartó: con una imagen quieta el juego no avanza.
+Las monedas, corazones, rampas, la calle, las veredas y los edificios se dibujan por código en `app.js` (`casa()`: cajas con frente, costado, toldo, cornisa y ventanas). Se probaron fondos con la calle pintada en una imagen y frentes recortados de imágenes, y se descartaron: una imagen quieta no avanza, y los recortes se veían planos o se mezclaban mal con lo que se mueve.
 
 ## Rearmar la APK
 
