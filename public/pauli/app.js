@@ -179,7 +179,7 @@
   /* Medidas tomadas de las líneas de calle.jpg: punto de fuga (542, 453) y separación de carriles. Pauli pisa en y = 1290, más arriba que el borde,
      y los carriles de los costados se corren hacia el centro (CARRIL) para que nada quede cortado en los bordes. */
   var CARRIL = 0.88;
-  var HORIZ = 453, CX = 542, CAM_H = 2.13, Z0 = 3, S0 = (1290 - HORIZ) / CAM_H, F = S0 * Z0, ZLEJOS = 48, ZCERCA = -1.35;
+  var HORIZ = 453, CX = 542, CAM_H = 2.13, Z0 = 3, S0 = (1290 - HORIZ) / CAM_H, F = S0 * Z0, ZLEJOS = 16, ZCERCA = -1.35;
   function esc_(z) { return F / (z + Z0); }
   function yPiso(z) { return HORIZ + esc_(z) * CAM_H; }
 
@@ -348,7 +348,7 @@
     var per = 2.8, off = d % per, k, z;
     for (k = 0; k < 19; k++) {
       z = k * per - off; if (z + 1 < ZCERCA || z > ZLEJOS) continue;
-      var z1 = Math.max(ZCERCA, z), z2 = Math.min(ZLEJOS, z + 1), a = Math.max(0, Math.min(1, (ZLEJOS - z) / 14));
+      var z1 = Math.max(ZCERCA, z), z2 = Math.min(ZLEJOS, z + 1), a = Math.max(0, Math.min(1, (ZLEJOS - z) / 5));
       ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * a) + ')';
       quad(-0.535, -0.465, z1, -0.535, -0.465, z2); quad(0.465, 0.535, z1, 0.465, 0.535, z2);
     }
@@ -357,7 +357,7 @@
     if (z < ZCERCA - 2 || z > ZLEJOS) return;
     var s = esc_(z), W = w * s, H = h * s, sx = CX + x * s, sy = HORIZ + s * (CAM_H - (alt || 0));
     if (sy - H > 1920 || W < 1) return;
-    var a = Math.min(1, (ZLEJOS - z) / 12) * (alfa === undefined ? 1 : alfa);
+    var a = Math.min(1, (ZLEJOS - z) / 4) * (alfa === undefined ? 1 : alfa);
     if (a <= 0) return;
     ctx.globalAlpha = a;
     if (espejo) { ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(img, -W / 2, sy - H, W, H); ctx.restore(); }
@@ -365,7 +365,7 @@
     ctx.globalAlpha = 1;
   }
   function sombra(x, z, w, alt) {
-    if (z > ZLEJOS - 5) return;
+    if (z > ZLEJOS - 2) return;
     var s = esc_(z), y = yPiso(z), k = Math.max(0.35, 1 - (alt || 0) * 0.25);
     ctx.fillStyle = 'rgba(30,10,40,' + (0.32 * k) + ')';
     ctx.beginPath();
@@ -390,7 +390,7 @@
   function dibujarMoneda(o, z) {
     var s = esc_(z), sx = CX + o.carril * CARRIL * s, sy = HORIZ + s * (CAM_H - o.h), R = 0.21 * s;
     var giro = Math.abs(Math.cos(Date.now() / 260 + o.fase));
-    var a = Math.min(1, (ZLEJOS - z) / 12); if (a <= 0) return;
+    var a = Math.min(1, (ZLEJOS - z) / 4); if (a <= 0) return;
     ctx.globalAlpha = a;
     ctx.drawImage(MONEDA, sx - R * Math.max(0.18, giro), sy - R, 2 * R * Math.max(0.18, giro), 2 * R);
     ctx.globalAlpha = 1;
