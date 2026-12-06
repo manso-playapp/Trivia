@@ -54,7 +54,7 @@
 
   /* ---------- imágenes ---------- */
   var IMG = {};
-  ['fondo.jpg', 'pauli-corre.png', 'arbol1.png', 'arbol2.png', 'farol.png', 'banco.png', 'local1.png', 'local2.png', 'local3.png', 'caja.png', 'valla.png', 'cono.png', 'avatar.png'].forEach(function (n) {
+  ['fondo.jpg', 'pauli-corre.png', 'arbol1.png', 'arbol2.png', 'farol.png', 'local1.png', 'local2.png', 'local3.png', 'caja.png', 'valla.png', 'cono.png', 'avatar.png'].forEach(function (n) {
     var im = new Image(); im.src = 'assets/' + n; IMG[n.split('.')[0]] = im;
   });
   function lista(im) { return im && im.complete && im.naturalWidth > 0; }
@@ -391,15 +391,10 @@
     var k, z, per = 2.4, off = d % per;
     ctx.fillStyle = 'rgba(90,50,90,.16)';
     for (k = 0; k < 34; k++) { z = k * per - off; if (z < ZCERCA || z > ZLEJOS) continue; quad(-40, -1.75, z, -40, -1.75, z + 0.12); quad(1.75, 40, z, 1.75, 40, z + 0.12); }
-    /* canteros verdes con flores */
-    ctx.fillStyle = '#5e9a4a'; quad(-3.4, -2.75, ZCERCA, -3.4, -2.75, ZLEJOS); quad(2.75, 3.4, ZCERCA, 2.75, 3.4, ZLEJOS);
-    ctx.fillStyle = '#3f7434'; quad(-2.82, -2.75, ZCERCA, -2.82, -2.75, ZLEJOS); quad(2.75, 2.82, ZCERCA, 2.75, 2.82, ZLEJOS);
-    ctx.fillStyle = '#e59ad8'; per = 1.3; off = d % per;
-    for (k = 0; k < 60; k++) {
-      z = k * per - off; if (z < 0 || z > 45) continue;
-      var s = esc_(z), y = yPiso(z), r = Math.max(1.5, s * 0.07);
-      ctx.beginPath(); ctx.arc(CX - 3.1 * s + ((k * 7) % 5 - 2) * s * 0.06, y, r, 0, 7); ctx.arc(CX + 3.05 * s + ((k * 3) % 5 - 2) * s * 0.06, y, r, 0, 7); ctx.fill();
-    }
+    /* franja de pasto donde van los árboles */
+    ctx.fillStyle = '#6aa84f'; quad(-3.6, -2.6, ZCERCA, -3.6, -2.6, ZLEJOS); quad(2.6, 3.6, ZCERCA, 2.6, 3.6, ZLEJOS);
+    ctx.fillStyle = '#4c8a3a'; quad(-2.66, -2.6, ZCERCA, -2.66, -2.6, ZLEJOS); quad(2.6, 2.66, ZCERCA, 2.6, 2.66, ZLEJOS);
+    quad(-3.6, -3.54, ZCERCA, -3.6, -3.54, ZLEJOS); quad(3.54, 3.6, ZCERCA, 3.54, 3.6, ZLEJOS);
     /* cordón */
     ctx.fillStyle = '#efe0ea'; quad(-1.82, -1.62, ZCERCA, -1.82, -1.62, ZLEJOS); quad(1.62, 1.82, ZCERCA, 1.62, 1.82, ZLEJOS);
     /* asfalto */
@@ -426,7 +421,7 @@
     var i = Math.floor((d - 3 - off) / per), z;
     for (; ; i++) { z = i * per + off - d; if (z > ZLEJOS) break; if (z > -2.4) fn(z, i); }
   }
-  /* Faroles, árboles y bancos a los costados. */
+  /* Faroles y árboles a los costados. */
   function decorados(d) {
     var l = [];
     cada(d, 14, 0, function (z) {
@@ -439,7 +434,6 @@
       l.push({ z: z, x: -3.1, img: ia, w: ha * 0.72, h: ha, espejo: a > 0.5 });
       l.push({ z: z + 1.5, x: 3.1, img: ib, w: hb * 0.72, h: hb, espejo: b > 0.5 });
     });
-    cada(d, 21, 10, function (z, i) { l.push({ z: z, x: (i % 2 ? 2.45 : -2.45), img: IMG.banco, w: 1.55, h: 0.65 }); });
     return l;
   }
   /* Frentes de edificios con locales y toldos, en perspectiva, a cada lado de la vereda. */
@@ -469,7 +463,7 @@
     ctx.globalAlpha = 1;
   }
   function edificios(d) {
-    var LADO = 5.3, per = 9.6;
+    var LADO = 4.3, per = 9.6;
     [-1, 1].forEach(function (lado) {
       var off = lado > 0 ? 4.8 : 0, lista_ = [], desde = Math.floor((d - per - off) / per);
       for (var i = desde; ; i++) { var z0 = i * per + off - d; if (z0 > ZLEJOS) break; if (z0 + per > 0.3) lista_.push([z0, i]); }
