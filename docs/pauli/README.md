@@ -40,13 +40,14 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/config.js` | Valores de fábrica de todos los ajustes. Si se cambian, cambiar también `id`. |
 | `public/pauli/index.html`, `style.css`, `app.js` | El juego. Lienzo fijo de 1080×1920 que se escala y rota solo. |
 | `public/pauli/assets/inicio.jpg` | Pantalla de inicio que mandó el usuario ("Pauli cumple 8", del Drive). |
-| `public/pauli/assets/fondo.jpg`, `nena.png`, `caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del mock del juego: cielo y ciudad, Pauli de espaldas, obstáculos y cara para el marcador. |
-| `public/pauli/assets/nick.png`, `judy.png` | Nick y Judy recortados de imágenes que mandó el usuario. Arte de Disney: solo para el cumple, uso privado. Se apagan en Juego → "Nick y Judy en la vereda". |
+| `public/pauli/assets/calle.jpg` | La calle con la ciudad y Nick y Judy en la vereda, generada por el usuario. Se le borraron las líneas del medio, que el juego dibuja en movimiento. La perspectiva del juego (`HORIZ`, `CX`, `CAM_H` en `app.js`) está medida sobre esta imagen: si se cambia, hay que volver a medirla. |
+| `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando), recortada del fondo verde. |
+| `public/pauli/assets/caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del primer mock: obstáculos y cara para el marcador. |
 | `public/pauli/assets/fonts/` | Tipografía Fredoka (licencia OFL incluida). |
 | `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 1.0. |
 | `tools/pauli-apk/` | Contenedor Android (copia del de Pilar, paquete `com.playapp.pauli`) y `build.sh`. |
 
-Las monedas, corazones, árboles, faroles, bancos, rampas y la calle se dibujan por código en `app.js`.
+Las monedas, corazones, rampas y líneas de la calle se dibujan por código en `app.js`. Nick y Judy son arte de Disney dentro de la imagen de la calle: solo para el cumple, uso privado.
 
 ## Rearmar la APK
 
@@ -63,4 +64,4 @@ Abrir `public/pauli/index.html` en Chrome. Flechas, Enter (OK) y Escape (Atrás)
 ## Pendiente
 
 - Probar en el Fire TV real: fluidez (si va lento, bajar "Calidad de imagen"), sonido y música.
-- Arte mejorable con imágenes nuevas sobre fondo verde liso: calle vacía, Pauli en varias poses (correr, saltar, choque), obstáculos grandes. Hoy la carrera se simula espejando una sola pose.
+- Rearmar la APK con el arte nuevo (la 1.0 tiene la versión anterior).
