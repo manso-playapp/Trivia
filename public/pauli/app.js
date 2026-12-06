@@ -227,7 +227,9 @@
   var cv = $('juego'), ctx = cv.getContext('2d');
   /* Medidas tomadas de calle2.jpg (la calle de referencia del usuario): punto de fuga (540, 690) y ancho de la calle.
      El mundo en movimiento se dibuja hasta ZLEJOS; más lejos se ve la propia imagen (lejos.png), que coincide en perspectiva. */
-  var HORIZ = 690, CX = 540, CAM_H = 2.08, Z0 = 3, S0 = 413, F = S0 * Z0, ZLEJOS = 30, ZCERCA = -1.6;
+  var HORIZ = 690, CX = 540, CAM_H = 2.08, Z0 = 3, S0 = 486, F = S0 * Z0, ZLEJOS = 36, ZCERCA = -1.6;
+  /* Pauli pisa en y = 1700. Los carriles se dibujan un poco más juntos (CARRIL) para que nada quede cortado en los bordes. */
+  var CARRIL = 0.82;
   function esc_(z) { return F / (z + Z0); }
   function yPiso(z) { return HORIZ + esc_(z) * CAM_H; }
 
@@ -355,7 +357,7 @@
       if (o.tipo === 'moneda' && !o.tomada) {
         if (mismo && Math.abs(z) < 0.7 && Math.abs(J.py + 0.5 - o.h) < 1.0) {
           o.tomada = true; J.monedas++; SFX.moneda();
-          particulas(CX + o.carril * S0, yPiso(0) - (o.h) * S0, '#ffd84a', 6);
+          particulas(CX + o.carril * CARRIL * S0, yPiso(0) - (o.h) * S0, '#ffd84a', 6);
           continue;
         }
       } else if (o.tipo === 'rampa') {
@@ -537,7 +539,7 @@
     ctx.fill();
   }
   function dibujarRampa(o, z) {
-    var c = o.carril, zf = z + 2.4;
+    var c = o.carril * CARRIL, zf = z + 2.4;
     ctx.fillStyle = '#2a2f4a'; quad(c - 0.42, c + 0.42, z, c - 0.42, c + 0.42, zf, 0, 0.45);
     ctx.fillStyle = '#f2b51f'; quad(c - 0.42, c - 0.34, z, c - 0.42, c - 0.34, zf, 0, 0.45); quad(c + 0.34, c + 0.42, z, c + 0.34, c + 0.42, zf, 0, 0.45);
     ctx.fillStyle = 'rgba(80,220,255,' + (0.7 + 0.3 * Math.sin(Date.now() / 120)) + ')';
@@ -551,7 +553,7 @@
     }
   }
   function dibujarMoneda(o, z) {
-    var s = esc_(z), sx = CX + o.carril * s, sy = HORIZ + s * (CAM_H - o.h), R = 0.21 * s;
+    var s = esc_(z), sx = CX + o.carril * CARRIL * s, sy = HORIZ + s * (CAM_H - o.h), R = 0.21 * s;
     var giro = Math.abs(Math.cos(Date.now() / 260 + o.fase));
     var a = Math.min(1, (ZLEJOS - z) / 18); if (a <= 0) return;
     ctx.globalAlpha = a;
@@ -562,10 +564,10 @@
   function dibujarNena() {
     var img = IMG['pauli-corre'];
     if (!lista(img)) return;
-    var fw = img.naturalWidth / 5, fh = img.naturalHeight, H = 1.2 * S0, W = H * fw / fh;
-    var x = CX + J.px * S0, yb = yPiso(0) - J.py * S0;
+    var fw = img.naturalWidth / 5, fh = img.naturalHeight, H = 1.1 * S0, W = H * fw / fh;
+    var x = CX + J.px * CARRIL * S0, yb = yPiso(0) - J.py * S0;
     var cuadro = J.enAire ? 4 : (pantalla === 'juego' && !J.fin ? Math.floor(J.paso) % 4 : 0);
-    sombra(J.px, 0, 0.7, J.py);
+    sombra(J.px * CARRIL, 0, 0.7, J.py);
     if (J.inv > 0 && !J.fin && Math.floor(J.inv * 12) % 2 === 0) return;
     ctx.save();
     ctx.translate(x, yb);
@@ -642,10 +644,10 @@
         var h = def.ancho * img.naturalHeight / img.naturalWidth;
         if (o.vuela) {
           var t = o.vt, s = esc_(z);
-          ctx.save(); ctx.translate(CX + (o.carril + o.dir * t * 1.6) * s, yPiso(z) - (t * 5 - t * t * 6) * s);
+          ctx.save(); ctx.translate(CX + (o.carril * CARRIL + o.dir * t * 1.6) * s, yPiso(z) - (t * 5 - t * t * 6) * s);
           ctx.rotate(o.dir * t * 6); ctx.globalAlpha = Math.max(0, 1 - t / 0.8);
           ctx.drawImage(img, -def.ancho * s / 2, -h * s, def.ancho * s, h * s); ctx.restore(); ctx.globalAlpha = 1;
-        } else { sombra(o.carril, z, def.ancho, 0); sprite(img, o.carril, z, def.ancho, h, 0); }
+        } else { sombra(o.carril * CARRIL, z, def.ancho, 0); sprite(img, o.carril * CARRIL, z, def.ancho, h, 0); }
       }
     }
     if (!nena) dibujarNena();
