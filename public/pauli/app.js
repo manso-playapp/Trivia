@@ -58,6 +58,17 @@
     var im = new Image(); im.src = 'assets/' + n; IMG[n.split('.')[0]] = im;
   });
   function lista(im) { return im && im.complete && im.naturalWidth > 0; }
+  /* Copia de la imagen pintada de un solo color respetando su silueta: se dibuja encima con transparencia
+     para la bruma de lo lejano (celeste) y para la vereda a la sombra (violeta oscuro). Se arma una vez. */
+  var BRUMA = '#c4d4f2';
+  function tinte(img, color) {
+    var c = img['__' + color];
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    var g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+    img['__' + color] = c; return c;
+  }
+  function bruma(z) { return Math.max(0, Math.min(1, (z - 10) / (ZLEJOS - 10))) * 0.7; }
 
   /* Arte generado por código y guardado en lienzos auxiliares, para no redibujarlo en cada cuadro. */
   function lienzo(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
@@ -375,8 +386,9 @@
     gradCalle.addColorStop(0, '#a796b4'); gradCalle.addColorStop(0.12, '#7a6a8c'); gradCalle.addColorStop(1, '#4e4360');
     gradVereda = ctx.createLinearGradient(0, HORIZ, 0, 1920);
     gradVereda.addColorStop(0, '#e6cbd8'); gradVereda.addColorStop(0.2, '#c9a8bf'); gradVereda.addColorStop(1, '#a1809c');
-    gradNiebla = ctx.createLinearGradient(0, HORIZ - 70, 0, HORIZ + 90);
-    gradNiebla.addColorStop(0, 'rgba(232,206,236,0)'); gradNiebla.addColorStop(0.45, 'rgba(232,206,236,.75)'); gradNiebla.addColorStop(1, 'rgba(232,206,236,0)');
+    var yl = yPiso(ZLEJOS);
+    gradNiebla = ctx.createLinearGradient(0, yl, 0, yl + 170);
+    gradNiebla.addColorStop(0, 'rgba(196,212,242,.75)'); gradNiebla.addColorStop(1, 'rgba(196,212,242,0)');
   }
   function quad(x1a, x1b, z1, x2a, x2b, z2, h1, h2) {
     var s1 = esc_(z1), s2 = esc_(z2), y1 = HORIZ + s1 * (CAM_H - (h1 || 0)), y2 = HORIZ + s2 * (CAM_H - (h2 || 0));
@@ -445,7 +457,7 @@
   function pared(x, z1, z2, h1, h2) { poli([P(x, z1, h1), P(x, z1, h2), P(x, z2, h2), P(x, z2, h1)]); }
   /* Frentes de locales (imágenes del usuario) pegados en perspectiva sobre paredes paralelas a la calle.
      Se dibujan en tiras verticales: cada tira toma su columna de la imagen según la distancia, así la fachada se achica bien hacia el fondo. */
-  function fachada(img, x, za, zb, H, invertir) {
+  function fachada(img, x, za, zb, H, invertir, sombreada) {
     if (!lista(img)) return;
     var iw = img.naturalWidth, ih = img.naturalHeight, z1 = Math.max(0.3, za), z2 = Math.min(ZLEJOS, zb);
     if (z2 <= z1) return;
@@ -456,23 +468,28 @@
       if (invertir) { var t = 1 - ub; ub = 1 - ua; ua = t; }
       var xa = CX + x * sa, xb = CX + x * sb, dx = Math.min(xa, xb), dw = Math.abs(xb - xa) + 1;
       var top = HORIZ + sm * (CAM_H - H), al = sm * H, sx = ua * iw, sw = Math.max(1, (ub - ua) * iw);
-      ctx.globalAlpha = Math.max(0, Math.min(1, (ZLEJOS - b) / 18));
-      if (dx > 1080 || dx + dw < 0 || ctx.globalAlpha <= 0) continue;
-      ctx.drawImage(img, sx, 0, Math.min(sw, iw - sx), ih, dx, top, dw, al);
+      var fa = Math.max(0, Math.min(1, (ZLEJOS - b) / 6)), br = bruma((a + b) / 2), sw2 = Math.min(sw, iw - sx);
+      if (dx > 1080 || dx + dw < 0 || fa <= 0) continue;
+      ctx.globalAlpha = fa; ctx.drawImage(img, sx, 0, sw2, ih, dx, top, dw, al);
+      if (sombreada) { ctx.globalAlpha = fa * 0.22; ctx.drawImage(tinte(img, '#3a1f5c'), sx, 0, sw2, ih, dx, top, dw, al); }
+      if (br > 0.02) { ctx.globalAlpha = fa * br; ctx.drawImage(tinte(img, BRUMA), sx, 0, sw2, ih, dx, top, dw, al); }
     }
     ctx.globalAlpha = 1;
   }
+  /* Cuadra continua de locales, sin huecos. La vereda izquierda queda a la sombra; al pie de cada fachada, sombra sobre la vereda. */
   function edificios(d) {
     var LADO = 4.3, per = 9.6;
+    ctx.fillStyle = 'rgba(50,25,70,.22)'; quad(-LADO, -LADO + 1.1, ZCERCA, -LADO, -LADO + 1.1, ZLEJOS); quad(LADO - 0.5, LADO, ZCERCA, LADO - 0.5, LADO, ZLEJOS);
+    ctx.fillStyle = 'rgba(50,25,70,.18)'; quad(-LADO, -LADO + 0.35, ZCERCA, -LADO, -LADO + 0.35, ZLEJOS); quad(LADO - 0.2, LADO, ZCERCA, LADO - 0.2, LADO, ZLEJOS);
     [-1, 1].forEach(function (lado) {
       var off = lado > 0 ? 4.8 : 0, lista_ = [], desde = Math.floor((d - per - off) / per);
       for (var i = desde; ; i++) { var z0 = i * per + off - d; if (z0 > ZLEJOS) break; if (z0 + per > 0.3) lista_.push([z0, i]); }
       lista_.reverse().forEach(function (e) {
-        var n = e[1] * 2 + (lado > 0 ? 1 : 0), r = azar(n + 77), x = lado * LADO, z0 = e[0] + 0.3, inv = lado > 0;
-        /* lado izquierdo: lo lejano es la derecha de la imagen; lado derecho, al revés */
-        if (r < 0.38) fachada(IMG.local1, x, z0, z0 + 9, 5.06, inv);
-        else if (r < 0.76) fachada(IMG.local2, x, z0, z0 + 9, 4.95, inv);
-        else { fachada(IMG.local3, x, z0, z0 + 4.5, 4.96, inv); fachada(IMG.local3, x, z0 + 4.5, z0 + 9, 4.96, !inv); }
+        var n = e[1] * 2 + (lado > 0 ? 1 : 0), r = azar(n + 77), x = lado * LADO, z0 = e[0], inv = lado > 0, sb = lado < 0, im;
+        /* lado izquierdo: lo lejano es la derecha de la imagen; lado derecho, al revés. El alto sale de la proporción de cada imagen. */
+        if (r < 0.38) { im = IMG.local1; fachada(im, x, z0, z0 + per, per * im.naturalHeight / im.naturalWidth, inv, sb); }
+        else if (r < 0.76) { im = IMG.local2; fachada(im, x, z0, z0 + per, per * im.naturalHeight / im.naturalWidth, inv, sb); }
+        else { im = IMG.local3; var h3 = 4.8 * im.naturalHeight / im.naturalWidth; fachada(im, x, z0, z0 + 4.8, h3, inv, sb); fachada(im, x, z0 + 4.8, z0 + per, h3, !inv, sb); }
       });
     });
   }
@@ -480,11 +497,14 @@
     if (z < ZCERCA - 2 || z > ZLEJOS) return;
     var s = esc_(z), W = w * s, H = h * s, sx = CX + x * s, sy = HORIZ + s * (CAM_H - (alt || 0));
     if (sy - H > 1920 || W < 1) return;
-    var a = Math.min(1, (ZLEJOS - z) / 18) * (alfa === undefined ? 1 : alfa);
+    var a = Math.min(1, (ZLEJOS - z) / 6) * (alfa === undefined ? 1 : alfa);
     if (a <= 0) return;
     ctx.globalAlpha = a;
-    if (espejo) { ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(img, -W / 2, sy - H, W, H); ctx.restore(); }
-    else ctx.drawImage(img, sx - W / 2, sy - H, W, H);
+    var b = lista(img) ? bruma(z) : 0, x0 = sx - W / 2;
+    if (espejo) { ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); x0 = -W / 2; }
+    ctx.drawImage(img, x0, sy - H, W, H);
+    if (b > 0.02) { ctx.globalAlpha = a * b; ctx.drawImage(tinte(img, BRUMA), x0, sy - H, W, H); }
+    if (espejo) ctx.restore();
     ctx.globalAlpha = 1;
   }
   function sombra(x, z, w, alt) {
@@ -575,11 +595,13 @@
     if (J && J.sacudon > 0) ctx.translate(rnd(-1, 1) * 22 * J.sacudon / 0.4, rnd(-1, 1) * 14 * J.sacudon / 0.4);
     var d = J ? J.d : (Date.now() / 1000) * 6;
     /* cielo y ciudad */
-    if (lista(IMG.fondo)) ctx.drawImage(IMG.fondo, 0, HORIZ - 640, 1080, 660);
+    /* la base de la ciudad se apoya justo donde termina la calle */
+    if (lista(IMG.fondo)) ctx.drawImage(IMG.fondo, 0, 0, 1080, yPiso(ZLEJOS) + 2);
     else { ctx.fillStyle = '#9ad0ff'; ctx.fillRect(0, 0, 1080, HORIZ); }
     dibujarPiso(d);
+    /* bruma solo sobre el piso lejano, para que la calle se funda con la base de la ciudad */
+    ctx.fillStyle = gradNiebla; ctx.fillRect(0, yPiso(ZLEJOS), 1080, 170);
     edificios(d);
-    ctx.fillStyle = gradNiebla; ctx.fillRect(0, HORIZ - 70, 1080, 160);
     if (!J) return;
     /* objetos de lejos a cerca, con la nena intercalada */
     var todo = decorados(d), i, o, z;
@@ -589,7 +611,7 @@
     for (i = 0; i < todo.length; i++) {
       var e = todo[i];
       if (!nena && e.z < -0.1) { dibujarNena(); nena = true; }
-      if (e.img) { sprite(e.img, e.x, e.z, e.w, e.h, 0, e.espejo); continue; }
+      if (e.img) { sombra(e.x + (e.x > 0 ? -0.25 : 0.25), e.z - 0.2, e.w * 0.9, 1.4); sprite(e.img, e.x, e.z, e.w, e.h, 0, e.espejo); continue; }
       o = e.o; z = e.z;
       if (o.tipo === 'moneda') dibujarMoneda(o, z);
       else if (o.tipo === 'rampa') dibujarRampa(o, z);
