@@ -54,7 +54,7 @@
 
   /* ---------- imágenes ---------- */
   var IMG = {};
-  ['calle2.jpg', 'lejos.png', 'pauli-corre.png', 'arbol1.png', 'arbol2.png', 'farol.png', 'local1.png', 'local2.png', 'local3.png', 'caja.png', 'valla.png', 'cono.png', 'avatar.png'].forEach(function (n) {
+  ['calle2.jpg', 'lejos.png', 'pauli-corre.png', 'arbol1.png', 'arbol2.png', 'farol.png', 'local1.png', 'local2.png', 'local3.png', 'maceta.png', 'caja.png', 'valla.png', 'cono.png', 'avatar.png'].forEach(function (n) {
     var im = new Image(); im.src = 'assets/' + n; IMG[n.split('.')[0]] = im;
   });
   function lista(im) { return im && im.complete && im.naturalWidth > 0; }
@@ -442,6 +442,10 @@
       l.push({ z: z, x: -2.15, img: IMG.farol, w: 0.72, h: 2.6 });
       l.push({ z: z, x: 2.15, img: IMG.farol, w: 0.72, h: 2.6, espejo: true });
     });
+    cada(d, 4.8, 2.4, function (z) {
+      l.push({ z: z, x: -3.85, img: IMG.maceta, w: 0.62, h: 0.85 });
+      l.push({ z: z + 2.4, x: 3.85, img: IMG.maceta, w: 0.62, h: 0.85, espejo: true });
+    });
     cada(d, 7, 3.5, function (z, i) {
       var a = azar(i), b = azar(i + 500);
       var ia = a < 0.6 ? IMG.arbol1 : IMG.arbol2, ib = b < 0.6 ? IMG.arbol1 : IMG.arbol2, ha = 3.3 + a * 0.8, hb = 3.3 + b * 0.8;
@@ -459,7 +463,7 @@
   function pared(x, z1, z2, h1, h2) { poli([P(x, z1, h1), P(x, z1, h2), P(x, z2, h2), P(x, z2, h1)]); }
   /* Frentes de locales (imágenes del usuario) pegados en perspectiva sobre paredes paralelas a la calle.
      Se dibujan en tiras verticales: cada tira toma su columna de la imagen según la distancia, así la fachada se achica bien hacia el fondo. */
-  function fachada(img, x, za, zb, H, invertir, sombreada) {
+  function fachada(img, x, za, zb, H, invertir, sombreada, toldo) {
     if (!lista(img)) return;
     var iw = img.naturalWidth, ih = img.naturalHeight, z1 = Math.max(0.3, za), z2 = Math.min(ZLEJOS, zb);
     if (z2 <= z1) return;
@@ -475,10 +479,24 @@
       ctx.globalAlpha = fa; ctx.drawImage(img, sx, 0, sw2, ih, dx, top, dw, al);
       if (sombreada) { ctx.globalAlpha = fa * 0.22; ctx.drawImage(tinte(img, '#3a1f5c'), sx, 0, sw2, ih, dx, top, dw, al); }
       if (br > 0.02) { ctx.globalAlpha = fa * br; ctx.drawImage(tinte(img, BRUMA), sx, 0, sw2, ih, dx, top, dw, al); }
+      if (toldo) toldoTira(img, x, a, b, sa, sb, sx, sw2, H, toldo, fa);
     }
     ctx.globalAlpha = 1;
   }
   /* Cuadra continua de locales, sin huecos. La vereda izquierda queda a la sombra; al pie de cada fachada, sombra sobre la vereda. */
+  /* El toldo se saca de la misma imagen (filas toldo[0]..toldo[1]) y se dibuja saliendo de la pared hacia la calle,
+     inclinado hacia abajo: así sobresale como en una calle de verdad y la fachada deja de verse plana. */
+  function toldoTira(img, x, a, b, sa, sb, sx, sw, H, toldo, fa) {
+    var ih = img.naturalHeight, sy = toldo[0] * ih, sh = (toldo[1] - toldo[0]) * ih;
+    var hT = H * (1 - toldo[0]), hB = H * (1 - toldo[1]) - 0.3, xo = x - (x > 0 ? 1 : -1) * 1.0;
+    var p1x = CX + x * sa, p1y = HORIZ + sa * (CAM_H - hT), p2x = CX + x * sb, p2y = HORIZ + sb * (CAM_H - hT);
+    var p3x = CX + xo * sa, p3y = HORIZ + sa * (CAM_H - hB);
+    if (Math.max(p1x, p2x, p3x) < 0 || Math.min(p1x, p2x, p3x) > 1080) return;
+    ctx.save(); ctx.globalAlpha = fa;
+    ctx.transform((p2x - p1x) / sw * 1.04, (p2y - p1y) / sw, (p3x - p1x) / sh, (p3y - p1y) / sh, p1x, p1y);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    ctx.restore();
+  }
   function edificios(d) {
     var LADO = 4.3, per = 9.6;
     ctx.fillStyle = 'rgba(50,25,70,.22)'; quad(-LADO, -LADO + 1.1, ZCERCA, -LADO, -LADO + 1.1, ZLEJOS); quad(LADO - 0.5, LADO, ZCERCA, LADO - 0.5, LADO, ZLEJOS);
@@ -487,11 +505,11 @@
       var off = lado > 0 ? 4.8 : 0, lista_ = [], desde = Math.floor((d - per - off) / per);
       for (var i = desde; ; i++) { var z0 = i * per + off - d; if (z0 > ZLEJOS) break; if (z0 + per > 0.3) lista_.push([z0, i]); }
       lista_.reverse().forEach(function (e) {
-        var n = e[1] * 2 + (lado > 0 ? 1 : 0), r = azar(n + 77), x = lado * LADO, z0 = e[0], inv = lado > 0, sb = lado < 0, im;
+        var n = e[1] * 2 + (lado > 0 ? 1 : 0), r = azar(n + 77), x = lado * LADO, z0 = e[0], inv = lado > 0, sb = false, im;
         /* lado izquierdo: lo lejano es la derecha de la imagen; lado derecho, al revés. El alto sale de la proporción de cada imagen. */
-        if (r < 0.38) { im = IMG.local1; fachada(im, x, z0, z0 + per, per * im.naturalHeight / im.naturalWidth, inv, sb); }
-        else if (r < 0.76) { im = IMG.local2; fachada(im, x, z0, z0 + per, per * im.naturalHeight / im.naturalWidth, inv, sb); }
-        else { im = IMG.local3; var h3 = 4.8 * im.naturalHeight / im.naturalWidth; fachada(im, x, z0, z0 + 4.8, h3, inv, sb); fachada(im, x, z0 + 4.8, z0 + per, h3, !inv, sb); }
+        if (r < 0.38) { im = IMG.local1; fachada(im, x, z0, z0 + per, per * im.naturalHeight / im.naturalWidth, inv, sb, [0.63, 0.75]); }
+        else if (r < 0.76) { im = IMG.local2; fachada(im, x, z0, z0 + per, per * im.naturalHeight / im.naturalWidth, inv, sb, [0.5, 0.64]); }
+        else { im = IMG.local3; var h3 = 4.8 * im.naturalHeight / im.naturalWidth; fachada(im, x, z0, z0 + 4.8, h3, inv, sb, [0.48, 0.6]); fachada(im, x, z0 + 4.8, z0 + per, h3, !inv, sb, [0.48, 0.6]); }
       });
     });
   }
