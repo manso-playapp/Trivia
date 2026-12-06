@@ -40,7 +40,7 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/config.js` | Valores de fábrica de todos los ajustes. Si se cambian, cambiar también `id`. |
 | `public/pauli/index.html`, `style.css`, `app.js` | El juego. Lienzo fijo de 1080×1920 que se escala y rota solo. |
 | `public/pauli/assets/inicio.jpg` | Pantalla de inicio que mandó el usuario ("Pauli cumple 8", del Drive). |
-| `public/pauli/assets/fondo.jpg` | Cielo y rascacielos lejanos (recorte del fondo original, sin faroles ni edificios cercanos para que no se mezclen con los locales). La calle, veredas, edificios, árboles y faroles se dibujan por código y avanzan en perspectiva. |
+| `public/pauli/assets/fondo.jpg` | Cielo y ciudad lejana, generada por el usuario (parte central, sin el verde de abajo). Sin nada en primer plano, para que no se mezcle con los locales. La calle, veredas, edificios, árboles y faroles se dibujan por código y avanzan en perspectiva. |
 | `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando), recortada del fondo verde. |
 | `public/pauli/assets/arbol1.png`, `arbol2.png`, `farol.png`, `local1.png`, `local2.png`, `local3.png` | Decorados generados por el usuario sobre verde y recortados. Los locales se pegan en perspectiva sobre las paredes de los costados (`fachada()` en `app.js`); `local3` es la heladería, sacada de la lámina de muestras. |
 | `public/pauli/assets/caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del primer mock: obstáculos y cara para el marcador. |
