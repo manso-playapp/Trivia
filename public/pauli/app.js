@@ -68,7 +68,7 @@
     var g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
     img['__' + color] = c; return c;
   }
-  function bruma(z) { return Math.max(0, Math.min(1, (z - 12) / (ZLEJOS - 12))) * 0.75; }
+  function bruma(z) { return Math.max(0, Math.min(1, (z - 10) / (ZLEJOS - 10))) * 0.55; }
 
   /* Arte generado por código y guardado en lienzos auxiliares, para no redibujarlo en cada cuadro. */
   function lienzo(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
@@ -225,12 +225,17 @@
      Proyección: escala s = F / (z + Z0); y en pantalla = HORIZ + s * CAM_H.
      ===================================================================== */
   var cv = $('juego'), ctx = cv.getContext('2d');
-  /* Horizonte en y = 690; el mundo se dibuja hasta ZLEJOS y detrás queda la ciudad lejana (fondo.jpg) apoyada en el final de la calle. */
-  var HORIZ = 690, CX = 540, CAM_H = 2.08, Z0 = 3, S0 = 486, F = S0 * Z0, ZLEJOS = 70, ZCERCA = -1.6;
+  /* Horizonte en y = 690: ahí termina el agua y se apoya la ciudad lejana (fondo.jpg). El puente se dibuja hasta su cima (ZC). */
+  var HORIZ = 690, CX = 540, CAM_H = 2.08, Z0 = 3, S0 = 486, F = S0 * Z0, ZLEJOS = 46, ZCERCA = -1.6;
+  /* Puente con lomo: el piso sube con K*z*z, así la calzada llega a una cima en ZC y del otro lado baja.
+     Lo que está pasando la cima aparece de a poco desde atrás (se recorta en YC). */
+  var ZC = 28, K = CAM_H / ((ZC + Z0) * (ZC + Z0) - Z0 * Z0);
   /* Pauli pisa en y = 1700. Los carriles se dibujan un poco más juntos (CARRIL) para que nada quede cortado en los bordes. */
   var CARRIL = 0.82;
   function esc_(z) { return F / (z + Z0); }
-  function yPiso(z) { return HORIZ + esc_(z) * CAM_H; }
+  function Y(z, h) { return HORIZ + esc_(z) * (CAM_H - (h || 0) + (z > 0 ? K * z * z : 0)); }
+  function yPiso(z) { return Y(z, 0); }
+  var YC = Y(ZC, 0);
 
   var DEF = {
     caja: { ancho: 0.78, alto: 0.72, img: 'caja' },
@@ -383,46 +388,72 @@
   }
 
   /* ---------- dibujo ---------- */
-  var gradCalle = null, gradVereda = null, gradNiebla = null;
+  var gradCalle = null, gradVereda = null, gradAgua = null;
   function gradientes() {
-    gradCalle = ctx.createLinearGradient(0, HORIZ, 0, 1920);
-    /* sendero rosado claro y pasto del parque, más claros a lo lejos */
-    gradCalle.addColorStop(0, '#f6e2d8'); gradCalle.addColorStop(0.15, '#efcfc4'); gradCalle.addColorStop(1, '#d9a79c');
-    gradVereda = ctx.createLinearGradient(0, HORIZ, 0, 1920);
-    gradVereda.addColorStop(0, '#b9e39a'); gradVereda.addColorStop(0.15, '#8fd068'); gradVereda.addColorStop(1, '#4f9a3a');
-    var yl = yPiso(ZLEJOS);
-    gradNiebla = ctx.createLinearGradient(0, yl, 0, yl + 170);
-    gradNiebla.addColorStop(0, 'rgba(196,212,242,.75)'); gradNiebla.addColorStop(1, 'rgba(196,212,242,0)');
+    gradCalle = ctx.createLinearGradient(0, YC, 0, 1920);
+    gradCalle.addColorStop(0, '#a796b4'); gradCalle.addColorStop(0.15, '#7a6a8c'); gradCalle.addColorStop(1, '#4e4360');
+    gradVereda = ctx.createLinearGradient(0, YC, 0, 1920);
+    gradVereda.addColorStop(0, '#e6cbd8'); gradVereda.addColorStop(0.15, '#c9a8bf'); gradVereda.addColorStop(1, '#a1809c');
+    gradAgua = ctx.createLinearGradient(0, HORIZ, 0, 1920);
+    gradAgua.addColorStop(0, '#bfe6f2'); gradAgua.addColorStop(0.12, '#6fc0dc'); gradAgua.addColorStop(1, '#1d6fa3');
   }
+  /* Banda del piso entre z1 y z2; se parte en tramos para que siga la curva del puente. */
   function quad(x1a, x1b, z1, x2a, x2b, z2, h1, h2) {
-    var s1 = esc_(z1), s2 = esc_(z2), y1 = HORIZ + s1 * (CAM_H - (h1 || 0)), y2 = HORIZ + s2 * (CAM_H - (h2 || 0));
-    ctx.beginPath();
-    ctx.moveTo(CX + x1a * s1, y1); ctx.lineTo(CX + x1b * s1, y1);
-    ctx.lineTo(CX + x2b * s2, y2); ctx.lineTo(CX + x2a * s2, y2);
+    h1 = h1 || 0; h2 = h2 === undefined ? h1 : h2;
+    var n = Math.max(1, Math.ceil(Math.abs(z2 - z1) / 2.5)), i, t, z, sc, izq = [], der = [];
+    for (i = 0; i <= n; i++) {
+      t = i / n; z = z1 + (z2 - z1) * t; sc = esc_(z);
+      var y = Y(z, h1 + (h2 - h1) * t);
+      izq.push([CX + (x1a + (x2a - x1a) * t) * sc, y]); der.push([CX + (x1b + (x2b - x1b) * t) * sc, y]);
+    }
+    ctx.beginPath(); ctx.moveTo(izq[0][0], izq[0][1]);
+    for (i = 1; i <= n; i++) ctx.lineTo(izq[i][0], izq[i][1]);
+    for (i = n; i >= 0; i--) ctx.lineTo(der[i][0], der[i][1]);
     ctx.closePath(); ctx.fill();
   }
-  /* Parque: pasto con franjas de corte, un sendero con borde de piedra y juntas que avanzan. */
+  /* Puente sobre la bahía: agua que se mueve, calzada con líneas de carril, veredas y baranda. Todo llega hasta la cima (ZC). */
+  var BORDE = 2.5, CALZ = 1.62;
   function dibujarPiso(d) {
-    ctx.fillStyle = gradVereda; ctx.fillRect(0, HORIZ, 1080, 1920 - HORIZ);
-    var k, z, per, off;
-    /* franjas de pasto cortado, más claras y más oscuras, que avanzan */
-    per = 6; off = d % per; ctx.fillStyle = 'rgba(255,255,255,.07)';
-    for (k = 0; k < 13; k++) { z = k * per - off; if (z + 3 < ZCERCA || z > ZLEJOS) continue; quad(-60, -2.05, Math.max(ZCERCA, z), -60, -2.05, z + 3); quad(2.05, 60, Math.max(ZCERCA, z), 2.05, 60, z + 3); }
-    /* borde de pasto más oscuro junto al sendero */
-    ctx.fillStyle = 'rgba(40,110,40,.35)'; quad(-2.6, -2.05, ZCERCA, -2.6, -2.05, ZLEJOS); quad(2.05, 2.6, ZCERCA, 2.05, 2.6, ZLEJOS);
-    /* sendero con borde de piedra */
-    ctx.fillStyle = '#fff6ee'; quad(-2.05, -1.8, ZCERCA, -2.05, -1.8, ZLEJOS); quad(1.8, 2.05, ZCERCA, 1.8, 2.05, ZLEJOS);
-    ctx.fillStyle = gradCalle; quad(-1.8, 1.8, ZCERCA, -1.8, 1.8, ZLEJOS);
-    /* juntas del sendero que avanzan */
-    per = 1.6; off = d % per; ctx.fillStyle = 'rgba(150,90,100,.22)';
-    for (k = 0; k < 45; k++) { z = k * per - off; if (z < ZCERCA || z > ZLEJOS) continue; quad(-1.8, 1.8, z, -1.8, 1.8, z + 0.06); }
-    /* guía suave de carriles */
-    per = 4; off = d % per; ctx.fillStyle = 'rgba(255,255,255,.55)';
-    for (k = 0; k < 19; k++) {
-      z = k * per - off; if (z + 1.6 < ZCERCA || z > ZLEJOS) continue;
-      var z1 = Math.max(ZCERCA, z), z2 = z + 1.6;
-      quad(-0.45, -0.39, z1, -0.45, -0.39, z2); quad(0.39, 0.45, z1, 0.39, 0.45, z2);
+    ctx.fillStyle = gradAgua; ctx.fillRect(0, HORIZ, 1080, 1920 - HORIZ);
+    /* bruma suave donde el agua toca la orilla de la ciudad */
+    var gb = ctx.createLinearGradient(0, HORIZ - 10, 0, HORIZ + 40);
+    gb.addColorStop(0, 'rgba(225,240,250,0)'); gb.addColorStop(0.3, 'rgba(225,240,250,.7)'); gb.addColorStop(1, 'rgba(225,240,250,0)');
+    ctx.fillStyle = gb; ctx.fillRect(0, HORIZ - 10, 1080, 50);
+    var k, z, per, off, x;
+    /* brillos del agua, en un plano plano bien abajo del puente */
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    per = 3; off = d % per;
+    for (k = 0; k < 40; k++) {
+      z = k * per - off + 2; var sa = esc_(z), ya = HORIZ + sa * (CAM_H + 9);
+      if (ya > 1920) continue;
+      for (var m = 0; m < 4; m++) {
+        x = (azar(k * 7 + m + Math.floor((d - off) / per) * 5) - 0.5) * 70; if (Math.abs(x) < 3) continue;
+        ctx.fillRect(CX + x * sa, ya, 1.4 * sa, Math.max(1, 0.07 * sa));
+      }
     }
+    /* veredas y calzada */
+    ctx.fillStyle = gradVereda; quad(-BORDE, BORDE, ZCERCA, -BORDE, BORDE, ZC);
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; quad(-CALZ - 0.08, -CALZ, ZCERCA, -CALZ - 0.08, -CALZ, ZC); quad(CALZ, CALZ + 0.08, ZCERCA, CALZ, CALZ + 0.08, ZC);
+    ctx.fillStyle = gradCalle; quad(-CALZ, CALZ, ZCERCA, -CALZ, CALZ, ZC);
+    /* juntas de las veredas que avanzan */
+    per = 1.5; off = d % per; ctx.fillStyle = 'rgba(90,50,90,.18)';
+    for (k = 0; k < 22; k++) { z = k * per - off; if (z < ZCERCA || z > ZC) continue; quad(-BORDE, -CALZ - 0.08, z, -BORDE, -CALZ - 0.08, z + 0.07); quad(CALZ + 0.08, BORDE, z, CALZ + 0.08, BORDE, z + 0.07); }
+    /* líneas entre carriles */
+    per = 4; off = d % per; ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (k = 0; k < 9; k++) {
+      z = k * per - off; if (z + 1.8 < ZCERCA || z > ZC) continue;
+      var z1 = Math.max(ZCERCA, z), z2 = Math.min(ZC, z + 1.8);
+      quad(-0.44, -0.38, z1, -0.44, -0.38, z2); quad(0.38, 0.44, z1, 0.38, 0.44, z2);
+    }
+    /* baranda: cordón, parantes que avanzan y pasamanos */
+    ctx.fillStyle = '#b86a8e'; quad(-BORDE - 0.12, -BORDE, ZCERCA, -BORDE - 0.12, -BORDE, ZC, 0.12); quad(BORDE, BORDE + 0.12, ZCERCA, BORDE, BORDE + 0.12, ZC, 0.12);
+    per = 1.2; off = d % per; ctx.fillStyle = '#f3e6f0';
+    for (k = 0; k < 26; k++) {
+      z = k * per - off; if (z < ZCERCA || z > ZC) continue;
+      pared(-BORDE, z, z + 0.1, 0.12, 0.95); pared(BORDE, z, z + 0.1, 0.12, 0.95);
+    }
+    ctx.fillStyle = '#e2583e';
+    pared(-BORDE, ZCERCA, ZC, 0.88, 1.02); pared(BORDE, ZCERCA, ZC, 0.88, 1.02);
   }
   /* Azar fijo por posición: la misma cuadra siempre se ve igual. */
   function azar(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -431,44 +462,67 @@
     var i = Math.floor((d - 3 - off) / per), z;
     for (; ; i++) { z = i * per + off - d; if (z > ZLEJOS) break; if (z > -2.4) fn(z, i); }
   }
-  /* Faroles y árboles a los costados. */
-  /* Faroles junto al sendero, dos filas de árboles a cada lado y una línea de árboles quieta al fondo que tapa el horizonte. */
+  /* Faroles sobre la baranda y torres del puente con sus cables. */
+  var TORRE = 34, TX = 2.95, TH = 8.2;
+  function torre(z) {
+    var s = esc_(z), yb = Y(z, 0), yt = Y(z, TH), w = 0.42 * s, i, lado, x;
+    for (i = 0; i < 2; i++) {
+      lado = i ? 1 : -1; x = CX + lado * TX * s;
+      ctx.fillStyle = '#b8402c'; ctx.fillRect(x - w / 2 - lado * w * 0.35, yt, w * 0.35, yb - yt);
+      ctx.fillStyle = '#e2583e'; ctx.fillRect(x - w / 2, yt, w, yb - yt);
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x - w / 2, yt, w * 0.22, yb - yt);
+    }
+    /* dos vigas que cruzan por arriba de la calle */
+    ctx.fillStyle = '#e2583e';
+    [TH - 0.5, TH - 2.4].forEach(function (h) { var y1 = Y(z, h), y2 = Y(z, h - 0.45); ctx.fillRect(CX - TX * s, y1, 2 * TX * s, y2 - y1); });
+    ctx.fillStyle = '#b8402c'; var yv = Y(z, TH - 0.95); ctx.fillRect(CX - TX * s, yv, 2 * TX * s, 0.06 * s);
+  }
+  /* Cable principal entre dos torres, con tensores verticales; lo que pasa la cima se recorta. */
+  function cables(d, lejos) {
+    var i0 = Math.floor((d - 4) / TORRE), i, j, lado, za, zb, z, h, n = 16, p;
+    ctx.strokeStyle = '#c9482f'; ctx.lineCap = 'round';
+    for (i = i0; i * TORRE - d < ZLEJOS; i++) {
+      za = i * TORRE - d; zb = za + TORRE;
+      for (lado = -1; lado <= 1; lado += 2) {
+        var pts = [];
+        for (j = 0; j <= n; j++) {
+          z = za + (zb - za) * j / n; if (z < ZCERCA - 1 || z > ZLEJOS) continue;
+          var t = j / n * 2 - 1; h = 1.4 + (TH - 1.6) * t * t;
+          pts.push([P(lado * TX, z, h), P(lado * TX, z, 1.0), z]);
+        }
+        /* de cerca: hasta la cima sin recorte; de lejos: lo que pasa la cima, recortado */
+        if (lejos) pts = pts.filter(function (q, k) { return q[2] > ZC || (pts[k + 1] && pts[k + 1][2] > ZC); });
+        else pts = pts.filter(function (q, k) { return q[2] <= ZC || (pts[k - 1] && pts[k - 1][2] <= ZC); });
+        if (pts.length < 2) continue;
+        ctx.lineWidth = Math.max(2, 0.07 * esc_(Math.max(0, pts[0][2])));
+        ctx.beginPath(); ctx.moveTo(pts[0][0][0], pts[0][0][1]);
+        for (j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0][0], pts[j][0][1]);
+        ctx.stroke();
+        ctx.lineWidth = 2;
+        for (j = 1; j < pts.length - 1; j++) { p = pts[j]; if (p[2] > ZC) continue; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.stroke(); }
+      }
+    }
+  }
   function decorados(d) {
-    var l = [], x;
-    cada(d, 14, 0, function (z) {
-      l.push({ z: z, x: -2.85, img: IMG.farol, w: 0.72, h: 2.6 });
-      l.push({ z: z + 7, x: 2.85, img: IMG.farol, w: 0.72, h: 2.6, espejo: true });
+    var l = [];
+    cada(d, 12, 0, function (z) {
+      l.push({ z: z, x: -BORDE - 0.1, img: IMG.farol, w: 0.72, h: 2.6 });
+      l.push({ z: z + 6, x: BORDE + 0.1, img: IMG.farol, w: 0.72, h: 2.6, espejo: true });
     });
-    cada(d, 9, 4, function (z) {
-      l.push({ z: z, x: -3.4, img: IMG.maceta, w: 0.62, h: 0.85 });
-      l.push({ z: z + 4.5, x: 3.4, img: IMG.maceta, w: 0.62, h: 0.85, espejo: true });
-    });
-    function fila(per, off, xs, sem) {
-      cada(d, per, off, function (z, i) {
-        xs.forEach(function (xx, j) {
-          var a = azar(i * 3 + j * 17 + sem), im = a < 0.55 ? IMG.arbol1 : IMG.arbol2, h = 3.4 + a * 1.2;
-          l.push({ z: z + a * 2, x: xx + (a - 0.5) * 0.8, img: im, w: h * 0.72, h: h, espejo: a > 0.5 });
-        });
-      });
-    }
-    fila(6, 3, [-4.6, 4.6], 0);
-    fila(5, 0, [-8.5, 8.5], 300);
-    fila(7, 2, [-13, 13], 600);
-    /* línea del fondo: no avanza, está tan lejos que casi no se movería */
-    for (x = -46; x <= 46; x += 2.3) {
-      if (Math.abs(x) < 2.2) continue;
-      var a = azar(Math.round(x * 10) + 999), h2 = 4 + a * 1.5;
-      l.push({ z: ZLEJOS - 7 + a * 1.5, x: x, img: a < 0.5 ? IMG.arbol1 : IMG.arbol2, w: h2 * 0.75, h: h2, espejo: a > 0.5, sinSombra: true });
-    }
+    cada(d, TORRE, 0, function (z) { l.push({ z: z, fn: torre }); });
     return l;
   }
   /* Frentes de edificios con locales y toldos, en perspectiva, a cada lado de la vereda. */
   var PAREDES = ['#f4c6d8', '#d9c4f2', '#ffd9b3', '#c8ecd9', '#fff0c2', '#bfe0f5', '#f2b6c6', '#e6d3ff'];
   var TOLDOS = [['#7a3fd0', '#fff'], ['#e0409a', '#fff'], ['#1fa59a', '#fff'], ['#f08a24', '#fff6e0'], ['#3a6fd8', '#fff']];
-  function P(x, z, h) { var s = esc_(z); return [CX + x * s, HORIZ + s * (CAM_H - h)]; }
+  function P(x, z, h) { return [CX + x * esc_(z), Y(z, h)]; }
   function poli(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fill(); }
   /* Plano vertical paralelo a la calle: en x, de z1 a z2 y de altura h1 a h2. */
-  function pared(x, z1, z2, h1, h2) { poli([P(x, z1, h1), P(x, z1, h2), P(x, z2, h2), P(x, z2, h1)]); }
+  function pared(x, z1, z2, h1, h2) {
+    var n = Math.max(1, Math.ceil((z2 - z1) / 2.5)), i, a = [], b = [];
+    for (i = 0; i <= n; i++) { var z = z1 + (z2 - z1) * i / n; a.push(P(x, z, h1)); b.unshift(P(x, z, h2)); }
+    poli(a.concat(b));
+  }
   /* Edificios dibujados por código como cajas: frente, pared del costado que mira a la cámara, cornisa y toldo que sobresalen,
      vidriera iluminada y ventanas con macetero. Entre edificio y edificio queda un pasaje angosto, así se ve el volumen. */
   var CASAS = [
@@ -544,7 +598,7 @@
   }
   function sprite(img, x, z, w, h, alt, espejo, alfa) {
     if (z < ZCERCA - 2 || z > ZLEJOS) return;
-    var s = esc_(z), W = w * s, H = h * s, sx = CX + x * s, sy = HORIZ + s * (CAM_H - (alt || 0));
+    var s = esc_(z), W = w * s, H = h * s, sx = CX + x * s, sy = Y(z, alt);
     if (sy - H > 1920 || W < 1) return;
     var a = Math.min(1, (ZLEJOS - z) / 6) * (alfa === undefined ? 1 : alfa);
     if (a <= 0) return;
@@ -572,7 +626,7 @@
     ctx.fillStyle = 'rgba(80,220,255,' + (0.7 + 0.3 * Math.sin(Date.now() / 120)) + ')';
     for (var i = 0; i < 2; i++) {
       var za = z + 0.5 + i * 0.9, zb = za + 0.45, ha = 0.45 * (za - z) / 2.4, hb = 0.45 * (zb - z) / 2.4;
-      var sA = esc_(za), sB = esc_(zb), yA = HORIZ + sA * (CAM_H - ha), yB = HORIZ + sB * (CAM_H - hb), ym = (yA + yB) / 2, sm = (sA + sB) / 2;
+      var sA = esc_(za), sB = esc_(zb), yA = Y(za, ha), yB = Y(zb, hb), ym = (yA + yB) / 2, sm = (sA + sB) / 2;
       ctx.beginPath();
       ctx.moveTo(CX + (c - 0.26) * sA, yA); ctx.lineTo(CX + c * sB, yB); ctx.lineTo(CX + (c + 0.26) * sA, yA);
       ctx.lineTo(CX + (c + 0.26) * sm, ym + (yA - yB) * 0.6); ctx.lineTo(CX + c * (sm + sB) / 2, yB + (yA - yB) * 0.55); ctx.lineTo(CX + (c - 0.26) * sm, ym + (yA - yB) * 0.6);
@@ -580,9 +634,9 @@
     }
   }
   function dibujarMoneda(o, z) {
-    var s = esc_(z), sx = CX + o.carril * CARRIL * s, sy = HORIZ + s * (CAM_H - o.h), R = 0.21 * s;
+    var s = esc_(z), sx = CX + o.carril * CARRIL * s, sy = Y(z, o.h), R = 0.21 * s;
     var giro = Math.abs(Math.cos(Date.now() / 260 + o.fase));
-    var a = Math.min(1, (ZLEJOS - z) / 18); if (a <= 0) return;
+    var a = Math.min(1, (ZLEJOS - z) / 6); if (a <= 0) return;
     ctx.globalAlpha = a;
     ctx.drawImage(MONEDA, sx - R * Math.max(0.18, giro), sy - R, 2 * R * Math.max(0.18, giro), 2 * R);
     ctx.globalAlpha = 1;
@@ -645,18 +699,24 @@
     var d = J ? J.d : (Date.now() / 1000) * 6;
     /* cielo y ciudad */
     /* la base de la ciudad se apoya justo donde termina la calle */
-    if (lista(IMG.fondo)) ctx.drawImage(IMG.fondo, 0, 0, 1080, yPiso(ZLEJOS) + 2);
+    if (lista(IMG.fondo)) ctx.drawImage(IMG.fondo, 0, 0, 1080, HORIZ + 14);
     else { ctx.fillStyle = '#9ad0ff'; ctx.fillRect(0, 0, 1080, HORIZ); }
     dibujarPiso(d);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1080, YC); ctx.clip(); cables(d, true); ctx.restore();
+    cables(d, false);
     /* bruma solo sobre el piso lejano, para que la calle se funda con la base de la ciudad */
     if (!J) return;
     /* objetos de lejos a cerca, con la nena intercalada */
     var todo = decorados(d), i, o, z;
     for (i = 0; i < J.objs.length; i++) { o = J.objs[i]; if (!o.tomada && o.pos - J.d > ZCERCA - 1.5) todo.push({ o: o, z: o.pos - J.d }); }
     todo.sort(function (a, b) { return b.z - a.z; });
-    var nena = false;
+    var nena = false, recorte = false;
     for (i = 0; i < todo.length; i++) {
       var e = todo[i];
+      /* lo que está pasando la cima se dibuja recortado: asoma desde atrás del lomo */
+      if (e.z > ZC && !recorte) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1080, YC); ctx.clip(); recorte = true; }
+      if (e.z <= ZC && recorte) { ctx.restore(); recorte = false; }
+      if (e.fn) { e.fn(e.z); continue; }
       if (!nena && e.z < -0.1) { dibujarNena(); nena = true; }
       if (e.img) { if (!e.sinSombra) sombra(e.x + (e.x > 0 ? -0.25 : 0.25), e.z - 0.2, e.w * 0.9, 1.4); sprite(e.img, e.x, e.z, e.w, e.h, 0, e.espejo); continue; }
       o = e.o; z = e.z;
@@ -674,6 +734,7 @@
         } else { sombra(o.carril * CARRIL, z, def.ancho, 0); sprite(img, o.carril * CARRIL, z, def.ancho, h, 0); }
       }
     }
+    if (recorte) ctx.restore();
     if (!nena) dibujarNena();
     /* partículas */
     for (i = J.parts.length - 1; i >= 0; i--) {

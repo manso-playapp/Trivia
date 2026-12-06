@@ -40,15 +40,15 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/config.js` | Valores de fábrica de todos los ajustes. Si se cambian, cambiar también `id`. |
 | `public/pauli/index.html`, `style.css`, `app.js` | El juego. Lienzo fijo de 1080×1920 que se escala y rota solo. |
 | `public/pauli/assets/inicio.jpg` | Pantalla de inicio que mandó el usuario ("Pauli cumple 8", del Drive). |
-| `public/pauli/assets/fondo.jpg` | Cielo y ciudad lejana (generada por el usuario). Se apoya donde termina la calle. |
+| `public/pauli/assets/fondo.jpg` | Cielo y ciudad lejana (generada por el usuario). Se apoya en el horizonte, sobre el agua. |
 | `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando), recortada del fondo verde. |
-| `public/pauli/assets/arbol1.png`, `arbol2.png`, `farol.png`, `maceta.png` | Árboles, faroles y macetas generados por el usuario sobre verde y recortados. |
+| `public/pauli/assets/farol.png` | Farol generado por el usuario sobre verde y recortado. (`arbol1.png`, `arbol2.png` y `maceta.png` quedaron sin uso.) |
 | `public/pauli/assets/caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del primer mock: obstáculos y cara para el marcador. |
 | `public/pauli/assets/fonts/` | Tipografía Fredoka (licencia OFL incluida). |
 | `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 1.0. |
 | `tools/pauli-apk/` | Contenedor Android (copia del de Pilar, paquete `com.playapp.pauli`) y `build.sh`. |
 
-Las monedas, corazones, rampas, el sendero del parque y el pasto se dibujan por código en `app.js`. La función `casa()` (edificios por código) quedó en el código pero no se usa: se eligió un parque, como en la portada. Se probaron fondos con la calle pintada en una imagen y frentes recortados de imágenes, y se descartaron: una imagen quieta no avanza, y los recortes se veían planos o se mezclaban mal con lo que se mueve.
+Escenario: un puente colgante sobre la bahía, con lomo. Las monedas, corazones, rampas, el agua, la calzada, la baranda, las torres y los cables se dibujan por código en `app.js`. El piso sube hasta una cima (`ZC`) y lo que viene detrás asoma desde el lomo, así no se ve la unión con la imagen del fondo. La función `casa()` (edificios por código) quedó sin uso. Se descartaron: calle pintada en una imagen, frentes recortados, edificios por código y un parque.
 
 ## Rearmar la APK
 
