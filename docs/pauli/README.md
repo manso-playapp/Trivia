@@ -40,14 +40,14 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/config.js` | Valores de fábrica de todos los ajustes. Si se cambian, cambiar también `id`. |
 | `public/pauli/index.html`, `style.css`, `app.js` | El juego. Lienzo fijo de 1080×1920 que se escala y rota solo. |
 | `public/pauli/assets/inicio.jpg` | Pantalla de inicio que mandó el usuario ("Pauli cumple 8", del Drive). |
-| `public/pauli/assets/calle.jpg` | La calle con la ciudad y Nick y Judy en la vereda, generada por el usuario. Se le borraron las líneas del medio, que el juego dibuja en movimiento. La perspectiva del juego (`HORIZ`, `CX`, `CAM_H` en `app.js`) está medida sobre esta imagen: si se cambia, hay que volver a medirla. |
+| `public/pauli/assets/fondo.jpg` | Cielo y ciudad del fondo. La calle, veredas, edificios, árboles y faroles se dibujan por código y avanzan en perspectiva. |
 | `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando), recortada del fondo verde. |
 | `public/pauli/assets/caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del primer mock: obstáculos y cara para el marcador. |
 | `public/pauli/assets/fonts/` | Tipografía Fredoka (licencia OFL incluida). |
 | `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 1.0. |
 | `tools/pauli-apk/` | Contenedor Android (copia del de Pilar, paquete `com.playapp.pauli`) y `build.sh`. |
 
-Las monedas, corazones, rampas y líneas de la calle se dibujan por código en `app.js`. Nick y Judy son arte de Disney dentro de la imagen de la calle: solo para el cumple, uso privado.
+Las monedas, corazones, rampas, la calle y los decorados se dibujan por código en `app.js`. Se probó un fondo fijo con la calle pintada, pero se descartó: con una imagen quieta el juego no avanza.
 
 ## Rearmar la APK
 
