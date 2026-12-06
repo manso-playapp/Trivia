@@ -237,7 +237,7 @@
     valla: { ancho: 0.98, alto: 0.78, img: 'valla' },
     cono: { ancho: 0.46, alto: 0.6, img: 'cono' }
   };
-  var SALTO_H = 1.0, SALTO_T = 0.66, RAMPA_H = 1.8, RAMPA_T = 1.25;
+  var SALTO_H = 0.85, SALTO_T = 0.66, RAMPA_H = 1.2, RAMPA_T = 1.15;
 
   var J = null; /* partida en curso */
   function nuevaPartida() {
@@ -366,7 +366,7 @@
           SFX.rampa();
         }
       } else if (DEF[o.tipo] && !o.vuela) {
-        if (mismo && z < 0.32 && z > -0.42 && J.py < DEF[o.tipo].alto * 0.92 && J.inv <= 0) {
+        if (mismo && z < 0.32 && z > -0.42 && J.py < DEF[o.tipo].alto * 0.75 && J.inv <= 0) {
           golpe(o);
         }
       }
