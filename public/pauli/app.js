@@ -44,13 +44,18 @@
   /* ---------- lienzo: escala y rotación ---------- */
   var stage = $('stage');
   function ajustar() {
-    var W = window.innerWidth, H = window.innerHeight, rot = est.rot || 0;
+    /* se usa el área visible de verdad: en algunos visores el marco es más alto que lo que se ve */
+    var vv = window.visualViewport, de = document.documentElement;
+    var W = Math.min(window.innerWidth, de.clientWidth || 1e9, vv ? vv.width : 1e9);
+    var H = Math.min(window.innerHeight, de.clientHeight || 1e9, vv ? vv.height : 1e9), rot = est.rot || 0;
     var lado = (rot === 90 || rot === 270);
     var s = lado ? Math.min(W / 1920, H / 1080) : Math.min(W / 1080, H / 1920);
+    stage.style.top = (H / 2) + 'px'; stage.style.left = (W / 2) + 'px';
     stage.style.transform = 'rotate(' + rot + 'deg) scale(' + s + ')';
     stage.style.webkitTransform = stage.style.transform;
   }
   window.addEventListener('resize', ajustar);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', ajustar);
 
   /* ---------- imágenes ---------- */
   var IMG = {};
