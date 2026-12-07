@@ -2,7 +2,7 @@
    Si cambiás algo acá, cambiá también "id" para que el dispositivo descarte los ajustes guardados.
    El ranking se guarda aparte y no se borra al cambiar el id. */
 window.PAULI_CONFIG = {
-  id: 'pauli-8-5',
+  id: 'pauli-8-6',
   ranking: 'r1',          /* cambiarlo borra el ranking guardado al abrir el juego (una sola vez) */
   pin: '1234',              /* solo para el modo táctil; con control se entra con ↑ ↑ ↓ ↓ en la pantalla de inicio */
   ajustes: {
@@ -17,6 +17,7 @@ window.PAULI_CONFIG = {
     nivel2: 250,            /* metros donde empieza el nivel 2 (Atardecer) */
     nivel3: 550,            /* metros donde empieza el nivel 3 (Noche de fiesta) */
     puntosMoneda: 10,
+    bonusNivel: 50,         /* puntos extra al llegar a los niveles 2 y 3 */
     puntosMetro: 1,         /* puntos por cada 10 metros recorridos */
     pedirNombre: true,      /* al terminar, cargar el nombre con el teclado en pantalla */
     largoNombre: 10,

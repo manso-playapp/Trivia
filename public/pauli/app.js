@@ -294,6 +294,7 @@
     var nv = nivelDe(J.d);
     if (nv !== J.nivel) {
       J.nivel = nv; J.v += 1.5; J.cartel = 2.6; SFX.record();
+      J.ptsMon += AJ.bonusNivel;
       if (window.Mundo3D) Mundo3D.nivel(nv);
     }
     J.cartel = Math.max(0, J.cartel - dt);
@@ -324,7 +325,7 @@
       var mismo = Math.abs(J.px - o.carril) < 0.5;
       if (o.tipo === 'moneda' && !o.tomada) {
         if (mismo && Math.abs(z) < 0.7 && Math.abs(J.py + 0.5 - o.h) < 1.0) {
-          o.tomada = true; J.monedas++; J.ptsMon += AJ.puntosMoneda * J.nivel; SFX.moneda();
+          o.tomada = true; J.monedas++; J.ptsMon += AJ.puntosMoneda; SFX.moneda();
           var pp = Mundo3D.proyectar(o.carril, o.h, 0); particulas(pp[0], pp[1], '#ffd84a', 6);
           continue;
         }
@@ -380,7 +381,7 @@
     textoBorde(puntos() + ' pts', 1040, 220, 62, '#ffe680', '#5a2a00', 'right');
     /* nivel */
     pastilla(380, 220, 320, 84);
-    textoBorde('Nivel ' + J.nivel + (J.nivel > 1 ? '  x' + J.nivel : ''), 540, 260, 52, '#fff', '#2a1660');
+    textoBorde('Nivel ' + J.nivel, 540, 260, 52, '#fff', '#2a1660');
     /* tiempo */
     if (AJ.segundos > 0) {
       var resta = Math.max(0, Math.ceil(AJ.segundos - J.t)), m = Math.floor(resta / 60), sg = resta % 60;
@@ -414,7 +415,7 @@
       ctx.globalAlpha = a;
       textoBorde('¡Nivel ' + J.nivel + '!', 540, 820, 170, '#ffe680', '#c0306a');
       textoBorde(NIVELES[J.nivel].nombre, 540, 950, 84, '#fff', '#2a1660');
-      textoBorde('Monedas x' + J.nivel, 540, 1050, 60, '#ffd84a', '#5a2a00');
+      if (AJ.bonusNivel > 0) textoBorde('+' + AJ.bonusNivel + ' puntos', 540, 1050, 60, '#ffd84a', '#5a2a00');
       ctx.globalAlpha = 1;
     }
     if (J.fin) textoBorde(J.fin, 540, 900, 130, '#fff', '#c0306a');
@@ -586,6 +587,7 @@
       f.push(num('Nivel 3 (Noche) desde', 'nivel3', 100, 6000, 50, function (v) { return v + ' m'; }));
       f.push(sec('Puntaje'));
       f.push(num('Puntos por moneda', 'puntosMoneda', 0, 100, 1));
+      f.push(num('Bonus al pasar de nivel', 'bonusNivel', 0, 500, 10));
       f.push(num('Puntos cada 10 m', 'puntosMetro', 0, 20, 1));
       f.push(sec('Al terminar'));
       f.push(bool('Pedir nombre', 'pedirNombre'));

@@ -15,10 +15,10 @@ Corredor de tres carriles en una ciudad de animales: Pauli corre, junta monedas 
 
 - Arranca con una cuenta 3, 2, 1. Cada choque quita un corazón y da un momento de invulnerabilidad.
 - La partida termina al perder todas las vidas o al acabarse el tiempo (si hay límite).
-- **Puntos** = monedas × puntos por moneda + (metros ÷ 10) × puntos cada 10 m.
+- **Puntos** = monedas × puntos por moneda + (metros ÷ 10) × puntos cada 10 m + bonus por nivel alcanzado.
 - Al terminar se escribe el nombre con un teclado en pantalla (flechas + OK; Atrás borra) y aparece el ranking con el puesto resaltado. Si quedó fuera del top 10, se avisa el puesto. El ranking vuelve solo al inicio.
 - Rampas con flechas celestes: dan un salto largo con una fila de monedas en el aire.
-- **Tres niveles por partida**, según los metros recorridos (se cambian en el panel): 1 Centro (de día), 2 Atardecer (desde 250 m), 3 Noche de fiesta (desde 550 m, ventanas encendidas). Cada nivel suma velocidad y obstáculos (más vallas y conos) y las monedas valen x1, x2 y x3.
+- **Tres niveles por partida**, según los metros recorridos (se cambian en el panel): 1 Centro (de día), 2 Atardecer (desde 250 m), 3 Noche de fiesta (desde 550 m, ventanas encendidas). Cada nivel suma velocidad y obstáculos (más vallas y conos). Al llegar a los niveles 2 y 3 se suman 50 puntos de bonus (se cambia en el panel).
 
 ## Panel de operador
 
@@ -29,7 +29,7 @@ Corredor de tres carriles en una ciudad de animales: Pauli corre, junta monedas 
 | Solapa | Qué tiene |
 | --- | --- |
 | Ranking | Cantidad de partidas, exportar CSV, ver el ranking, borrar una partida, borrar todo |
-| Juego | Vidas, duración (o sin límite), velocidad inicial y máxima, aceleración, cantidad de obstáculos y de monedas, rampas, puntos por moneda y cada 10 m, pedir nombre, largo del nombre, segundos del ranking en pantalla |
+| Juego | Vidas, duración (o sin límite), velocidad inicial y máxima, aceleración, cantidad de obstáculos y de monedas, rampas, puntos por moneda, bonus por nivel y puntos cada 10 m, pedir nombre, largo del nombre, segundos del ranking en pantalla |
 | Pantalla | Control o táctil, sonido, música, volumen, probar sonido, calidad de imagen (bajarla si va lento), reorientar, valores de fábrica |
 
 Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking`) y **no** se borra con "Valores de fábrica" ni al cambiar el `id` de `config.js`: solo desde el panel o cambiando `ranking` en `config.js` (se borra una vez al abrir).
