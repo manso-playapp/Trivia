@@ -171,7 +171,7 @@
   function pintarInicio() {
     $('b-jugar').className = 'btn grande' + (inicioSel === 0 ? ' sel' : '');
     $('b-ranking').className = 'btn chico' + (inicioSel === 1 ? ' sel' : '');
-    $('inicio-ayuda').innerHTML = est.modo === 'tactil' ? 'Tocá JUGAR' : window.Android ? 'Apretá el botón del centro para jugar' : 'Teclado: flechas para moverte · Enter salta · Esc pausa';
+    $('inicio-ayuda').innerHTML = est.modo === 'tactil' ? 'Tocá JUGAR' : window.Android ? 'Apretá el botón del centro para jugar' : 'Apretá Enter para jugar';
   }
 
   /* =====================================================================
@@ -407,7 +407,6 @@
     if (pantalla === 'cuenta') {
       var n = Math.ceil(J.cuenta), f = J.cuenta - Math.floor(J.cuenta);
       textoBorde(String(n), 540, 900, 300 + f * 120, '#fff', '#7a2bd0');
-      textoBorde(est.modo === 'tactil' ? 'Deslizá para cambiar de carril · Tocá para saltar' : '← → cambiás de carril · OK salta', 540, 1150, 46, '#fff', '#2a1660');
     }
     if (J.avisoT > 0) textoBorde(J.aviso, 540, 900, 220, '#ffe680', '#c0306a');
     if (J.cartel > 0 && !J.fin) {
