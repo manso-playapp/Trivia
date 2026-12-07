@@ -18,7 +18,7 @@ Corredor de tres carriles en una ciudad de animales: Pauli corre, junta monedas 
 - **Puntos** = monedas × puntos por moneda + (metros ÷ 10) × puntos cada 10 m.
 - Al terminar se escribe el nombre con un teclado en pantalla (flechas + OK; Atrás borra) y aparece el ranking con el puesto resaltado. Si quedó fuera del top 10, se avisa el puesto. El ranking vuelve solo al inicio.
 - Rampas con flechas celestes: dan un salto largo con una fila de monedas en el aire.
-- **Tres niveles por partida**, según los metros recorridos (se cambian en el panel): 1 Centro (de día), 2 Atardecer (desde 150 m), 3 Noche de fiesta (desde 350 m, ventanas encendidas). Cada nivel suma velocidad y obstáculos (aparecen los canteros) y las monedas valen x1, x2 y x3.
+- **Tres niveles por partida**, según los metros recorridos (se cambian en el panel): 1 Centro (de día), 2 Atardecer (desde 250 m), 3 Noche de fiesta (desde 550 m, ventanas encendidas). Cada nivel suma velocidad y obstáculos (más vallas y conos) y las monedas valen x1, x2 y x3.
 
 ## Panel de operador
 

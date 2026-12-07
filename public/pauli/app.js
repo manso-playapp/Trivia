@@ -184,13 +184,12 @@
   var DEF = {
     caja: { ancho: 0.78, alto: 0.72, img: 'caja' },
     valla: { ancho: 0.98, alto: 0.78, img: 'valla' },
-    cono: { ancho: 0.46, alto: 0.6, img: 'cono' },
-    cantero: { ancho: 0.9, alto: 0.62, img: null }
+    cono: { ancho: 0.46, alto: 0.6, img: 'cono' }
   };
   var NIVELES = [null,
     { nombre: 'Centro', tipos: ['caja', 'caja', 'cono', 'valla'] },
-    { nombre: 'Atardecer', tipos: ['caja', 'valla', 'cono', 'cantero'] },
-    { nombre: 'Noche de fiesta', tipos: ['caja', 'valla', 'cono', 'cantero', 'cantero'] }
+    { nombre: 'Atardecer', tipos: ['caja', 'valla', 'cono', 'valla'] },
+    { nombre: 'Noche de fiesta', tipos: ['caja', 'valla', 'valla', 'cono', 'cono'] }
   ];
   function nivelDe(d) { return d >= AJ.nivel3 ? 3 : d >= AJ.nivel2 ? 2 : 1; }
   var SALTO_H = 0.85, SALTO_T = 0.66, RAMPA_H = 1.2, RAMPA_T = 1.15;
@@ -245,7 +244,7 @@
       var tapados = libres.slice(0, cuantos), libre = libres[cuantos];
       for (i = 0; i < tapados.length; i++) {
         var tipo = cuantos === 3 ? elegir(['caja', 'cono', 'valla']) : tipoObst();
-        if (cuantos === 3 && i === 0) tipo = 'cantero'; /* en el nivel 3 se puede tapar todo, pero uno siempre se salta */
+        if (cuantos === 3 && i === 0) tipo = 'cono'; /* en el nivel 3 se puede tapar todo, pero uno siempre es un cono que se salta */
         J.objs.push({ tipo: tipo, carril: tapados[i], pos: pos });
       }
       /* monedas: en el carril libre, o en arco sobre un obstáculo */
@@ -379,7 +378,7 @@
     textoBorde(puntos() + ' pts', 1040, 220, 62, '#ffe680', '#5a2a00', 'right');
     /* nivel */
     pastilla(380, 220, 320, 84);
-    textoBorde('Nivel ' + J.nivel + (J.nivel > 1 ? '  x' + J.nivel : ''), 540, 278, 52, '#fff', '#2a1660');
+    textoBorde('Nivel ' + J.nivel + (J.nivel > 1 ? '  x' + J.nivel : ''), 540, 260, 52, '#fff', '#2a1660');
     /* tiempo */
     if (AJ.segundos > 0) {
       var resta = Math.max(0, Math.ceil(AJ.segundos - J.t)), m = Math.floor(resta / 60), sg = resta % 60;

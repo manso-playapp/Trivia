@@ -115,7 +115,7 @@
     raiz = new T.Group(); esc.add(raiz);
 
     fondo = new T.Mesh(new T.PlaneGeometry(130, 130), new T.MeshBasicMaterial({ map: tex('assets/ciudad.jpg'), fog: false }));
-    fondo.position.set(0, 58, -185); esc.add(fondo);
+    fondo.position.set(0, 58, -185); fondo.renderOrder = -10; fondo.material.depthWrite = false; esc.add(fondo);
 
     plano(7.2, 420, 0x54406f, 0, 0);
     plano(4.2, 420, 0xe896bd, -5.3, 0.15); plano(4.2, 420, 0xe896bd, 5.3, 0.15);
@@ -235,10 +235,11 @@
     var k = Math.max(0.35, 1 - py * 0.25); sombraP.position.x = px * LANE; sombraP.scale.set(k, k * 0.35, 1);
     /* cámara: sigue un poco a Pauli y tiembla en los choques */
     var cx = px * LANE * 0.4, sx = 0, sy = 0;
-    if (J && J.sacudon > 0) { sx = (Math.random() - 0.5) * 0.5 * J.sacudon / 0.4; sy = (Math.random() - 0.5) * 0.3 * J.sacudon / 0.4; }
-    cam.position.set(cx + sx, 3.6 + sy, 4.9); cam.lookAt(cx, 1.2, -30);
+    if (J && op.corre && J.sacudon > 0) { sx = (Math.random() - 0.5) * 0.5 * J.sacudon / 0.4; sy = (Math.random() - 0.5) * 0.3 * J.sacudon / 0.4; }
+    cam.position.set(cx + sx, 4.4 + sy, 6.4); cam.lookAt(cx, 0, -20);
     ren.render(esc, cam);
   };
+  M.escena = function () { return esc; };
   M.info = function () { return ren ? ren.info.render.triangles + ' tris, ' + ren.info.render.calls + ' llamadas' : ''; };
   window.Mundo3D = M;
 })();
