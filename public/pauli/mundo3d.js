@@ -117,9 +117,9 @@
     fondo = new T.Mesh(new T.PlaneGeometry(130, 130), new T.MeshBasicMaterial({ map: tex('assets/ciudad.jpg'), fog: false }));
     fondo.position.set(0, 58, -185); fondo.renderOrder = -10; fondo.material.depthWrite = false; esc.add(fondo);
 
-    plano(7.2, 420, 0x54406f, 0, 0);
-    plano(4.2, 420, 0xe896bd, -5.3, 0.15); plano(4.2, 420, 0xe896bd, 5.3, 0.15);
-    plano(0.25, 420, 0xffffff, -3.65, 0.16); plano(0.25, 420, 0xffffff, 3.65, 0.16);
+    plano(7.2, 197, 0x54406f, 0, 0);
+    plano(4.2, 197, 0xe896bd, -5.3, 0.15); plano(4.2, 197, 0xe896bd, 5.3, 0.15);
+    plano(0.25, 197, 0xffffff, -3.65, 0.16); plano(0.25, 197, 0xffffff, 3.65, 0.16);
     var rmat = new T.MeshBasicMaterial({ color: 0xffffff });
     for (var i = 0; i < 44; i++) [-LANE / 2, LANE / 2].forEach(function (x) {
       var r = new T.Mesh(new T.PlaneGeometry(0.14, 2), rmat); r.rotation.x = -Math.PI / 2; r.position.set(x, 0.02, 0); r.userData.z0 = 10 - i * 5; esc.add(r); rayas.push(r);
