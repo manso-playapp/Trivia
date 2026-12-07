@@ -5,7 +5,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#140a26;col
 
 /* Lienzo fijo de 1080x1920: se escala y se rota desde app.js */
 #stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;margin:-960px 0 0 -540px;background:#2a1450;overflow:hidden;transform-origin:50% 50%}
-#juego{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#juego,#mundo{position:absolute;left:0;top:0;width:1080px;height:1920px}
 .capa{position:absolute;left:0;top:0;width:1080px;height:1920px}
 .oscura{background:rgba(24,8,48,.86)}
 

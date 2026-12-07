@@ -1,6 +1,6 @@
 # Pauli corre — juego para el cumple 8 de Pauli
 
-**Estado: primera versión jugable (APK 1.0), sin probar todavía en el Fire TV.**
+**Estado: versión 2.0 en 3D con tres niveles (APK 2.0), sin probar todavía en el Fire TV.**
 
 Corredor de tres carriles en una ciudad de animales: Pauli corre, junta monedas con huellita y esquiva cajas, vallas y conos. Se juega en un televisor vertical con el control del Fire TV (o táctil). Cada partida suma puntos y al final se muestra el ranking de los 10 mejores. Web estática en `public/pauli/`, misma base que la ruleta de Pilar XV ([guía de juegos offline](../GUIA-JUEGOS-OFFLINE.md)). No usa Next ni Supabase ni red.
 
@@ -18,6 +18,7 @@ Corredor de tres carriles en una ciudad de animales: Pauli corre, junta monedas 
 - **Puntos** = monedas × puntos por moneda + (metros ÷ 10) × puntos cada 10 m.
 - Al terminar se escribe el nombre con un teclado en pantalla (flechas + OK; Atrás borra) y aparece el ranking con el puesto resaltado. Si quedó fuera del top 10, se avisa el puesto. El ranking vuelve solo al inicio.
 - Rampas con flechas celestes: dan un salto largo con una fila de monedas en el aire.
+- **Tres niveles por partida**, según los metros recorridos (se cambian en el panel): 1 Centro (de día), 2 Atardecer (desde 150 m), 3 Noche de fiesta (desde 350 m, ventanas encendidas). Cada nivel suma velocidad y obstáculos (aparecen los canteros) y las monedas valen x1, x2 y x3.
 
 ## Panel de operador
 
@@ -38,17 +39,19 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | Ruta | Qué es |
 | --- | --- |
 | `public/pauli/config.js` | Valores de fábrica de todos los ajustes. Si se cambian, cambiar también `id`. |
-| `public/pauli/index.html`, `style.css`, `app.js` | El juego. Lienzo fijo de 1080×1920 que se escala y rota solo. |
+| `public/pauli/index.html`, `style.css`, `app.js` | La partida, las pantallas, el panel y el marcador (lienzo 2D encima del 3D). Lienzo fijo de 1080×1920 que se escala y rota solo. |
+| `public/pauli/mundo3d.js` | El mundo en 3D con Three.js: calle, edificios, faroles, obstáculos, monedas, Pauli y los ambientes de cada nivel. |
+| `public/pauli/lib/` | Three.js r147 y su cargador de glTF (licencia MIT), versiones sin módulos para WebViews viejos. |
+| `public/pauli/assets/3d/modelos.js` | Tres edificios y un cantero del *Downtown City MegaKit* de Quaternius (licencia CC0), sin interiores, simplificados y empaquetados en el código para que carguen sin red. Las texturas de ladrillo y molduras se hacen por código y los colores se eligen en `mundo3d.js`. |
+| `public/pauli/assets/ciudad.jpg` | Ciudad ilustrada que cierra la calle (generada por el usuario). |
 | `public/pauli/assets/inicio.jpg` | Pantalla de inicio que mandó el usuario ("Pauli cumple 8", del Drive). |
-| `public/pauli/assets/fondo.jpg` | Cielo y ciudad lejana (generada por el usuario). Se apoya en el horizonte, sobre el agua. |
-| `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando), recortada del fondo verde. |
-| `public/pauli/assets/farol.png` | Farol generado por el usuario sobre verde y recortado. (`arbol1.png`, `arbol2.png` y `maceta.png` quedaron sin uso.) |
-| `public/pauli/assets/caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes del primer mock: obstáculos y cara para el marcador. |
+| `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando). |
+| `public/pauli/assets/farol.png`, `caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes: faroles, obstáculos y cara para el marcador. |
 | `public/pauli/assets/fonts/` | Tipografía Fredoka (licencia OFL incluida). |
-| `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 1.0. |
-| `tools/pauli-apk/` | Contenedor Android (copia del de Pilar, paquete `com.playapp.pauli`) y `build.sh`. |
+| `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 2.0. |
+| `tools/pauli-apk/` | Contenedor Android (paquete `com.playapp.pauli`) y `build.sh`. |
 
-Escenario: un puente colgante sobre la bahía, con lomo. Las monedas, corazones, rampas, el agua, la calzada, la baranda, las torres y los cables se dibujan por código en `app.js`. El piso sube hasta una cima (`ZC`) y lo que viene detrás asoma desde el lomo, así no se ve la unión con la imagen del fondo. La función `casa()` (edificios por código) quedó sin uso. Se descartaron: calle pintada en una imagen, frentes recortados, edificios por código y un parque.
+Se probaron antes un mundo dibujado en 2D (calle, parque, puente) y se descartó: los edificios por código o recortados de imágenes se veían planos. La versión 2D quedó en el historial de git.
 
 ## Rearmar la APK
 
@@ -64,5 +67,5 @@ Abrir `public/pauli/index.html` en Chrome. Flechas, Enter (OK) y Escape (Atrás)
 
 ## Pendiente
 
-- Probar en el Fire TV real: fluidez (si va lento, bajar "Calidad de imagen"), sonido y música.
-- Rearmar la APK con el arte nuevo (la 1.0 tiene la versión anterior).
+- Probar en el Fire TV real: fluidez con el contador de cuadros por segundo (abajo a la izquierda; con 30 o más va bien; si va lento, bajar "Calidad de imagen"), sonido y música.
+- Después de la prueba, apagar "Mostrar cuadros por segundo" en el panel (o `fps: false` en `config.js`).

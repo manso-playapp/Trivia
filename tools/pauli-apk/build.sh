@@ -7,7 +7,7 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"; WEB="$AQUI/../../public/pauli"
 BT="$SDK/android-14"; JAR="$SDK/android-34/android.jar"; OUT="$(realpath "${1:-pauli-corre.apk}")"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/assets/pauli" "$T/cls" "$T/dex"
-cp -r "$WEB"/index.html "$WEB"/style.css "$WEB"/app.js "$WEB"/config.js "$WEB"/assets "$T/assets/pauli/"
+cp -r "$WEB"/index.html "$WEB"/style.css "$WEB"/app.js "$WEB"/config.js "$WEB"/mundo3d.js "$WEB"/lib "$WEB"/assets "$T/assets/pauli/"
 "$BT/aapt2" compile --dir "$AQUI/res" -o "$T/res.zip"
 "$BT/aapt2" link -o "$T/base.apk" -I "$JAR" --manifest "$AQUI/AndroidManifest.xml" -A "$T/assets" "$T/res.zip"
 javac -source 8 -target 8 -nowarn -cp "$JAR" -d "$T/cls" $(find "$AQUI/src" -name '*.java') 2>/dev/null

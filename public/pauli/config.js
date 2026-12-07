@@ -2,7 +2,7 @@
    Si cambiás algo acá, cambiá también "id" para que el dispositivo descarte los ajustes guardados.
    El ranking se guarda aparte y no se borra al cambiar el id. */
 window.PAULI_CONFIG = {
-  id: 'pauli-8-3',
+  id: 'pauli-8-4',
   pin: '1234',              /* solo para el modo táctil; con control se entra con ↑ ↑ ↓ ↓ en la pantalla de inicio */
   ajustes: {
     vidas: 3,               /* corazones por partida */
@@ -13,6 +13,8 @@ window.PAULI_CONFIG = {
     obstaculos: 5,          /* 1 (pocos) a 10 (muchos) */
     monedas: 6,             /* 1 (pocas) a 10 (muchas) */
     rampas: true,           /* rampas que dan un salto largo */
+    nivel2: 150,            /* metros donde empieza el nivel 2 (Atardecer) */
+    nivel3: 350,            /* metros donde empieza el nivel 3 (Noche de fiesta) */
     puntosMoneda: 10,
     puntosMetro: 1,         /* puntos por cada 10 metros recorridos */
     pedirNombre: true,      /* al terminar, cargar el nombre con el teclado en pantalla */
@@ -21,6 +23,7 @@ window.PAULI_CONFIG = {
     sonido: true,
     musica: true,
     volumen: 7,             /* 0 a 10 */
-    calidad: 100            /* resolución interna del juego, en %: bajarla si el equipo va lento */
+    calidad: 100,           /* resolución interna del juego, en %: bajarla si el equipo va lento */
+    fps: true               /* muestra abajo a la izquierda los cuadros por segundo (para probar en el televisor) */
   }
 };

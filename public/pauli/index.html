@@ -8,6 +8,7 @@
 </head>
 <body>
 <div id="stage">
+  <canvas id="mundo" width="1080" height="1920"></canvas>
   <canvas id="juego" width="1080" height="1920"></canvas>
 
   <div id="inicio" class="capa">
@@ -62,6 +63,10 @@
   <div class="op" data-rot="270"><div class="op-in"><b>Apretá OK</b><span>si leés esto derecho</span><span>flechas para elegir, o tocá acá</span></div></div>
 </div>
 <script src="config.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="assets/3d/modelos.js"></script>
+<script src="mundo3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
