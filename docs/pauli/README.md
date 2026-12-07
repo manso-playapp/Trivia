@@ -1,6 +1,6 @@
 # Pauli corre — juego para el cumple 8 de Pauli
 
-**Estado: versión 2.0 en 3D con tres niveles (APK 2.0), sin probar todavía en el Fire TV.**
+**Estado: versión 2.0 en 3D con tres niveles (APK 2.1), sin probar todavía en el Fire TV.**
 
 Corredor de tres carriles en una ciudad de animales: Pauli corre, junta monedas con huellita y esquiva cajas, vallas y conos. Se juega en un televisor vertical con el control del Fire TV (o táctil). Cada partida suma puntos y al final se muestra el ranking de los 10 mejores. Web estática en `public/pauli/`, misma base que la ruleta de Pilar XV ([guía de juegos offline](../GUIA-JUEGOS-OFFLINE.md)). No usa Next ni Supabase ni red.
 
@@ -48,7 +48,7 @@ Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking
 | `public/pauli/assets/pauli-corre.png` | Tira de 5 cuadros de Pauli (4 corriendo y 1 saltando). |
 | `public/pauli/assets/farol.png`, `caja.png`, `valla.png`, `cono.png`, `avatar.png` | Recortes: faroles, obstáculos y cara para el marcador. |
 | `public/pauli/assets/fonts/` | Tipografía Fredoka (licencia OFL incluida). |
-| `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 2.0. |
+| `public/pauli/pauli-corre.apk` | Instalador para Fire TV, versión 2.1. |
 | `tools/pauli-apk/` | Contenedor Android (paquete `com.playapp.pauli`) y `build.sh`. |
 
 Se probaron antes un mundo dibujado en 2D (calle, parque, puente) y se descartó: los edificios por código o recortados de imágenes se veían planos. La versión 2D quedó en el historial de git.
