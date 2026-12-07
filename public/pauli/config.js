@@ -3,6 +3,7 @@
    El ranking se guarda aparte y no se borra al cambiar el id. */
 window.PAULI_CONFIG = {
   id: 'pauli-8-5',
+  ranking: 'r1',          /* cambiarlo borra el ranking guardado al abrir el juego (una sola vez) */
   pin: '1234',              /* solo para el modo táctil; con control se entra con ↑ ↑ ↓ ↓ en la pantalla de inicio */
   ajustes: {
     vidas: 3,               /* corazones por partida */

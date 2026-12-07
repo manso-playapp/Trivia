@@ -5,6 +5,8 @@
   'use strict';
   var CFG = window.PAULI_CONFIG;
   var KEY = 'pauli:' + CFG.id, KEY_RK = 'pauli-ranking';
+  /* si cambia "ranking" en config.js, el ranking guardado se borra una sola vez (para empezar de cero) */
+  try { if (CFG.ranking && localStorage.getItem('pauli-ranking-id') !== CFG.ranking) { localStorage.removeItem(KEY_RK); localStorage.setItem('pauli-ranking-id', CFG.ranking); } } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
   function mostrar(id, si) { var el = $(id); el.className = el.className.replace(/\s*oculto/g, '') + (si ? '' : ' oculto'); }
   function visible(id) { return !/oculto/.test($(id).className); }

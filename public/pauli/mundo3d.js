@@ -66,9 +66,9 @@
 
   /* ---------- ambientes de los tres niveles ---------- */
   var AMB = [null,
-    { cielo: 0x5aa8ea, niebla: 0xc9d9e8, cerca: 90, lejos: 200, hCielo: 0xffffff, hSuelo: 0x8a6aa8, hI: 0.55, sCol: 0xffe7c4, sI: 1.15, sPos: [-30, 50, 20], tinte: 0xffffff, vidrio: 0x1d3a52, luz: 0 },
-    { cielo: 0xf3a46e, niebla: 0xf2b48a, cerca: 80, lejos: 190, hCielo: 0xffd6b8, hSuelo: 0x7a4a7a, hI: 0.5, sCol: 0xff9d58, sI: 1.25, sPos: [45, 22, -10], tinte: 0xffc49c, vidrio: 0x6a3a2a, luz: 0.35 },
-    { cielo: 0x1c1640, niebla: 0x2a2152, cerca: 60, lejos: 170, hCielo: 0x8a86ff, hSuelo: 0x2a1a4a, hI: 0.5, sCol: 0xa8b4ff, sI: 0.45, sPos: [-20, 40, 30], tinte: 0x5a52a6, vidrio: 0xffc35a, luz: 1 }
+    { cielo: 0x5aa8ea, niebla: 0xe9c9e4, cerca: 120, lejos: 300, hCielo: 0xffffff, hSuelo: 0x8a6aa8, hI: 0.55, sCol: 0xffe7c4, sI: 1.15, sPos: [-30, 50, 20], tinte: 0xffffff, vidrio: 0x1d3a52, luz: 0 },
+    { cielo: 0xf3a46e, niebla: 0xf2b48a, cerca: 110, lejos: 280, hCielo: 0xffd6b8, hSuelo: 0x7a4a7a, hI: 0.5, sCol: 0xff9d58, sI: 1.25, sPos: [45, 22, -10], tinte: 0xffc49c, vidrio: 0x6a3a2a, luz: 0.35 },
+    { cielo: 0x1c1640, niebla: 0x2a2152, cerca: 90, lejos: 260, hCielo: 0x8a86ff, hSuelo: 0x2a1a4a, hI: 0.5, sCol: 0xa8b4ff, sI: 0.45, sPos: [-20, 40, 30], tinte: 0x5a52a6, vidrio: 0xffc35a, luz: 1 }
   ];
   var amb = null, meta = null;
   function copiaAmb(a) {

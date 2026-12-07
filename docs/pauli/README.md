@@ -32,7 +32,7 @@ Corredor de tres carriles en una ciudad de animales: Pauli corre, junta monedas 
 | Juego | Vidas, duración (o sin límite), velocidad inicial y máxima, aceleración, cantidad de obstáculos y de monedas, rampas, puntos por moneda y cada 10 m, pedir nombre, largo del nombre, segundos del ranking en pantalla |
 | Pantalla | Control o táctil, sonido, música, volumen, probar sonido, calidad de imagen (bajarla si va lento), reorientar, valores de fábrica |
 
-Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking`) y **no** se borra con "Valores de fábrica" ni al cambiar el `id` de `config.js`: solo desde el panel.
+Los ajustes se guardan en el equipo. El ranking se guarda aparte (`pauli-ranking`) y **no** se borra con "Valores de fábrica" ni al cambiar el `id` de `config.js`: solo desde el panel o cambiando `ranking` en `config.js` (se borra una vez al abrir).
 
 ## Archivos
 
