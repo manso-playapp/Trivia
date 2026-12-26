@@ -91,7 +91,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#140a26;col
 .ad-pie{position:absolute;left:0;top:1780px;width:1080px;height:140px;background:#2b1458;font-size:34px;line-height:1.35;color:#c9b2f5;text-align:center;padding-top:22px;box-sizing:border-box}
 .ad-aviso{color:#ffd84a}
 
-#inicio-qr-caja{position:absolute;left:310px;top:1300px;width:460px;padding:20px;background:#fff;border-radius:36px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
-#inicio-qr{width:420px;height:420px}
+#inicio-qr-caja{position:absolute;left:300px;top:1250px;width:480px;padding:22px 30px 26px;background:#fff;border-radius:40px;border:8px solid #ffd84a;box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center}
+#inicio-qr-t{font-size:44px;font-weight:700;color:#5a2a8a;margin-bottom:10px}
+#inicio-qr{width:404px;height:404px;margin:0 auto}
 #inicio-qr svg{width:100%;height:100%;display:block}
-#inicio-qr-estado{text-align:center;font-size:34px;font-weight:700;color:#5a2a8a;min-height:0}
+#inicio-qr-estado{font-size:32px;font-weight:700;color:#1f9a5a;margin-top:6px;min-height:40px}

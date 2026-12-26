@@ -17,7 +17,7 @@
     try { localStorage.setItem('pauli-sala', cod); } catch (e) {}
   }
   var base = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
-  M.url = base + 'control.html?s=' + cod;
+  M.url = base + '?s=' + cod; /* index.html reenvía a control.html: QR más corto y fácil de leer */
   M.activo = true;
 
   var cli = window.supabase.createClient(R.url, R.clave, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 30 } } });
@@ -39,8 +39,10 @@
 
   /* QR para la pantalla de inicio */
   M.dibujarQR = function (el) {
-    var q = window.qrcode(0, 'M'); q.addData(M.url); q.make();
-    el.innerHTML = q.createSvgTag({ cellSize: 10, margin: 2, scalable: true });
+    var q = window.qrcode(0, 'L'); q.addData(M.url); q.make();
+    var n = q.getModuleCount(), d = '', x, y;
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+    el.innerHTML = '<svg viewBox="-3 -3 ' + (n + 6) + ' ' + (n + 6) + '" shape-rendering="crispEdges"><rect x="-3" y="-3" width="' + (n + 6) + '" height="' + (n + 6) + '" fill="#fff"/><path d="' + d + '" fill="#2a1660"/></svg>';
   };
   function avisar() { var el = document.getElementById('inicio-qr-estado'); if (el) el.innerHTML = M.conectado ? '📱 Celular conectado' : ''; }
 })();

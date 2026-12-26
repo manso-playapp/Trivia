@@ -2,7 +2,7 @@
    Si cambiás algo acá, cambiá también "id" para que el dispositivo descarte los ajustes guardados.
    El ranking se guarda aparte y no se borra al cambiar el id. */
 window.PAULI_CONFIG = {
-  id: 'pauli-8-7',
+  id: 'pauli-8-8',
   ranking: 'r1',          /* cambiarlo borra el ranking guardado al abrir el juego (una sola vez) */
   /* sala en internet para jugar con el celular (Supabase Realtime, clave pública) */
   realtime: { url: 'https://qsqhbzwtidqxxeaoepcl.supabase.co', clave: 'sb_publishable_GKXNx5AukBCYtzERTSweTg_gPxAE6j-' },
@@ -25,6 +25,7 @@ window.PAULI_CONFIG = {
     largoNombre: 10,
     segundosRanking: 20,    /* el ranking final vuelve solo al inicio */
     celular: true,          /* se juega escaneando el QR con el celular (necesita internet); false = control remoto o teclado */
+    sensibilidad: 6,        /* 1 (hay que inclinar mucho el celular) a 10 (con poquito alcanza) */
     sonido: true,
     musica: true,
     volumen: 7,             /* 0 a 10 */

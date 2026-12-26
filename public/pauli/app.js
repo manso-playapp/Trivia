@@ -164,7 +164,7 @@
     mostrar('pin', p === 'pin');
     if (p !== 'juego' && p !== 'cuenta' && p !== 'pausa') musicaOff();
     if (p === 'inicio') pintarInicio();
-    if (window.Celular && Celular.activo) Celular.estado({ p: p, nombre: AJ.pedirNombre, largo: AJ.largoNombre });
+    if (window.Celular && Celular.activo) Celular.estado({ p: p, nombre: AJ.pedirNombre, largo: AJ.largoNombre, sens: AJ.sensibilidad });
   }
 
   /* ---------- inicio ---------- */
@@ -175,7 +175,7 @@
     var cel = window.Celular && Celular.activo && AJ.celular;
     mostrar('inicio-botones', !cel); mostrar('inicio-qr-caja', !!cel);
     if (cel && !$('inicio-qr').firstChild) Celular.dibujarQR($('inicio-qr'));
-    $('inicio-ayuda').innerHTML = cel ? 'Escaneá el código con tu celular para jugar' : est.modo === 'tactil' ? 'Tocá JUGAR' : window.Android ? 'Apretá el botón del centro para jugar' : 'Apretá Enter para jugar';
+    $('inicio-ayuda').innerHTML = cel ? '' : est.modo === 'tactil' ? 'Tocá JUGAR' : window.Android ? 'Apretá el botón del centro para jugar' : 'Apretá Enter para jugar';
   }
 
   /* ---------- control con el celular (celular.js) ---------- */
@@ -631,6 +631,7 @@
       f.push(num('Calidad de imagen', 'calidad', 50, 100, 25, function (v) { return v + ' %'; }, 'Bajarla si el juego va lento en el equipo.'));
       f.push(bool('Mostrar cuadros por segundo', 'fps'));
       f.push(bool('Jugar con el celular (QR)', 'celular'));
+      f.push(num('Sensibilidad al inclinar', 'sensibilidad', 1, 10, 1, function (v) { return v + (v <= 3 ? ' (hay que inclinar mucho)' : v >= 8 ? ' (con poquito alcanza)' : ''); }));
       f.push(acc('orientar', 'Reorientar la pantalla', function () { cerrarAdmin(); pedirOrientacion(); }));
       f.push(sec('Otros (fábrica no borra el ranking)'));
       f.push(acc('fabrica', 'Valores de fábrica', function () { var r = est.rot, m = est.modo; est = deFabrica(); est.rot = r; est.modo = m; AJ = est.aj; guardar(); aviso = 'Ajustes de fábrica restaurados'; }, true));
