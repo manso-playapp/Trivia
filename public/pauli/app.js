@@ -581,7 +581,7 @@
      PANEL DE OPERADOR
      ↑ ↓ eligen fila, ← → cambian el valor (o la solapa, en la fila de solapas), OK confirma, Atrás vuelve.
      ===================================================================== */
-  var TABS = [['ranking', 'Ranking'], ['juego', 'Juego'], ['pantalla', 'Pantalla']];
+  var TABS = [['juego', 'Juego'], ['avanzado', 'Avanzado'], ['ranking', 'Ranking']];
   var tab = 0, filaSel = -1, filas = [], confirma = '', aviso = '';
   function num(et, k, min, max, pasoV, fmt, nota_) { return { tipo: 'num', et: et, k: k, min: min, max: max, paso: pasoV, fmt: fmt, nota: nota_ }; }
   function bool(et, k, nota_) { return { tipo: 'bool', et: et, k: k, nota: nota_ }; }
@@ -600,19 +600,25 @@
       });
       f.push(acc('borrar', 'Borrar todo el ranking', function () { partidas = []; guardarRanking(); aviso = 'Ranking borrado'; }, true));
     } else if (TABS[tab][0] === 'juego') {
+      f.push(sec('Cómo se juega'));
+      f.push({ tipo: 'modo', et: 'Se juega con' });
+      if (AJ.celular) f.push(num('Sensibilidad al inclinar', 'sensibilidad', 1, 10, 1, function (v) { return v + (v <= 3 ? ' (inclinar mucho)' : v >= 8 ? ' (con poquito)' : ''); }));
       f.push(sec('Partida'));
       f.push(num('Vidas', 'vidas', 1, 9, 1));
       f.push(num('Duración', 'segundos', 0, 300, 15, function (v) { return v ? (v >= 60 ? Math.floor(v / 60) + ':' + (v % 60 < 10 ? '0' : '') + v % 60 + ' min' : v + ' s') : 'sin límite'; }));
+      f.push(num('Velocidad', 'velInicial', 5, 22, 1, function (v) { return v + ' m/s'; }));
+      f.push(sec('Sonido'));
+      f.push(bool('Sonido', 'sonido'));
+      f.push(num('Volumen', 'volumen', 0, 10, 1));
+    } else {
       f.push(sec('Dificultad'));
-      f.push(num('Velocidad inicial', 'velInicial', 5, 22, 1, function (v) { return v + ' m/s'; }));
       f.push(num('Velocidad máxima', 'velMax', 8, 35, 1, function (v) { return v + ' m/s'; }));
       f.push(num('Aceleración', 'acelera', 0, 1, 0.02, function (v) { return v.toFixed(2); }));
       f.push(num('Obstáculos', 'obstaculos', 1, 10, 1, function (v) { return v + ' / 10'; }));
       f.push(num('Monedas', 'monedas', 1, 10, 1, function (v) { return v + ' / 10'; }));
       f.push(bool('Rampas de salto largo', 'rampas'));
-      f.push(sec('Niveles'));
-      f.push(num('Nivel 2 (Atardecer) desde', 'nivel2', 50, 3000, 50, function (v) { return v + ' m'; }));
-      f.push(num('Nivel 3 (Noche) desde', 'nivel3', 100, 6000, 50, function (v) { return v + ' m'; }));
+      f.push(num('Nivel 2 desde', 'nivel2', 50, 3000, 50, function (v) { return v + ' m'; }));
+      f.push(num('Nivel 3 desde', 'nivel3', 100, 6000, 50, function (v) { return v + ' m'; }));
       f.push(sec('Puntaje'));
       f.push(num('Puntos por moneda', 'puntosMoneda', 0, 100, 1));
       f.push(num('Bonus al pasar de nivel', 'bonusNivel', 0, 500, 10));
@@ -621,22 +627,13 @@
       f.push(bool('Pedir nombre', 'pedirNombre'));
       f.push(num('Largo máximo del nombre', 'largoNombre', 4, 16, 1));
       f.push(num('Ranking en pantalla', 'segundosRanking', 5, 120, 5, function (v) { return v + ' s'; }));
-    } else {
-      f.push(sec('Entrada'));
-      f.push({ tipo: 'modo', et: 'Se juega con' });
-      f.push(sec('Sonido'));
-      f.push(bool('Sonido', 'sonido'));
+      f.push(sec('Pantalla y sonido'));
       f.push(bool('Música durante la partida', 'musica'));
-      f.push(num('Volumen', 'volumen', 0, 10, 1));
       f.push(acc('probar', 'Probar sonido', function () { SFX.record(); }));
-      f.push(sec('Pantalla'));
       f.push(num('Calidad de imagen', 'calidad', 50, 100, 25, function (v) { return v + ' %'; }, 'Bajarla si el juego va lento en el equipo.'));
-      f.push(bool('Mostrar cuadros por segundo', 'fps'));
-      f.push(bool('Jugar con el celular (QR)', 'celular'));
-      f.push(num('Sensibilidad al inclinar', 'sensibilidad', 1, 10, 1, function (v) { return v + (v <= 3 ? ' (hay que inclinar mucho)' : v >= 8 ? ' (con poquito alcanza)' : ''); }));
+      f.push(bool('Mostrar cps (prueba)', 'fps'));
       f.push(acc('orientar', 'Reorientar la pantalla', function () { cerrarAdmin(); pedirOrientacion(); }));
-      f.push(sec('Otros (fábrica no borra el ranking)'));
-      f.push(acc('fabrica', 'Valores de fábrica', function () { var r = est.rot, m = est.modo; est = deFabrica(); est.rot = r; est.modo = m; AJ = est.aj; guardar(); aviso = 'Ajustes de fábrica restaurados'; }, true));
+      f.push(acc('fabrica', 'Valores de fábrica (no borra el ranking)', function () { var r = est.rot, m = est.modo; est = deFabrica(); est.rot = r; est.modo = m; AJ = est.aj; guardar(); aviso = 'Ajustes de fábrica restaurados'; }, true));
     }
     f.push(acc('salir', '← Volver al juego', function () { cerrarAdmin(); }));
     filas = f;
@@ -645,7 +642,7 @@
   function valorFila(r) {
     if (r.tipo === 'num') { var v = AJ[r.k]; return '<span class="fl">◀ </span>' + (r.fmt ? r.fmt(v) : v) + '<span class="fl"> ▶</span>'; }
     if (r.tipo === 'bool') return '<span class="fl">◀ </span>' + (AJ[r.k] ? 'Sí' : 'No') + '<span class="fl"> ▶</span>';
-    if (r.tipo === 'modo') return '<span class="fl">◀ </span>' + (est.modo === 'tactil' ? 'Táctil' : 'Control remoto') + '<span class="fl"> ▶</span>';
+    if (r.tipo === 'modo') return '<span class="fl">◀ </span>' + (AJ.celular ? 'Celular (QR)' : est.modo === 'tactil' ? 'Pantalla táctil' : 'Control o teclado') + '<span class="fl"> ▶</span>';
     if (r.tipo === 'partida') return confirma === r.id ? '¿Borrar? OK de nuevo' : r.va;
     return '';
   }
@@ -676,7 +673,11 @@
       if (r.k === 'nivel3' && AJ.nivel3 <= AJ.nivel2) AJ.nivel2 = Math.max(50, AJ.nivel3 - 50);
       if (r.k === 'velInicial' && AJ.velMax < AJ.velInicial) AJ.velMax = AJ.velInicial;
     } else if (r.tipo === 'bool') AJ[r.k] = !AJ[r.k];
-    else if (r.tipo === 'modo') est.modo = est.modo === 'tactil' ? 'control' : 'tactil';
+    else if (r.tipo === 'modo') {
+      var MODOS = ['celular', 'control', 'tactil'], act = AJ.celular ? 0 : est.modo === 'tactil' ? 2 : 1, nu = MODOS[(act + (dir < 0 ? 2 : 1)) % 3];
+      AJ.celular = nu === 'celular'; if (nu !== 'celular') est.modo = nu;
+      armarFilas();
+    }
     else return;
     if (r.k === 'volumen' || r.k === 'sonido') { audio(); SFX.mover(); }
     guardar();
