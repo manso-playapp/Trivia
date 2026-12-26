@@ -659,7 +659,7 @@
       h += '<div class="' + cls + '" data-fila="' + i + '"><span class="et">' + et + '</span><span class="va">' + valorFila(r) + '</span>' + (r.nota && i === filaSel ? '<div class="nota">' + esc(r.nota) + '</div>' : '') + '</div>';
     });
     h += '</div></div><div class="ad-pie">' + (aviso ? '<span class="ad-aviso">' + esc(aviso) + '</span><br>' : '') +
-      (est.modo === 'tactil' ? 'Tocá una fila: mitad izquierda baja, mitad derecha sube' : '↑ ↓ elegir · ← → cambiar · OK confirmar · Atrás volver') + '</div>';
+      'Clic en una fila: lado izquierdo baja, lado derecho sube · Clic en las solapas para cambiar' + '</div>';
     $('admin').innerHTML = h;
     /* que la fila elegida quede a la vista */
     var lista_ = $('ad-lista'), sel = lista_.querySelector('.sel');
@@ -816,8 +816,16 @@
     return [540 + v[0] / esc2, 960 + v[1] / esc2];
   }
   var t0 = null, toquesEsquina = [];
-  function inicioToque(x, y) { t0 = { x: x, y: y, t: Date.now() }; }
+  var mantener = null;
+  function inicioToque(x, y) {
+    t0 = { x: x, y: y, t: Date.now() };
+    /* panel de operador: mantener apretado 2 segundos (mouse o dedo) en la esquina de arriba a la izquierda del inicio */
+    clearTimeout(mantener);
+    var p = enEscenario(x, y);
+    if (pantalla === 'inicio' && p[0] < 350 && p[1] < 350) mantener = setTimeout(function () { if (t0 && pantalla === 'inicio') { t0 = null; abrirAdmin(); } }, 2000);
+  }
   function finToque(x, y, el) {
+    clearTimeout(mantener);
     if (!t0) return;
     var dx = x - t0.x, dy = y - t0.y, v = rotar(dx, dy), dist = Math.sqrt(dx * dx + dy * dy);
     t0 = null;
