@@ -122,7 +122,7 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
     } else listoSensor(!!window.DeviceOrientationEvent);
   };
   function preparar() {
-    if (sensor) window.addEventListener('deviceorientation', alInclinar);
+    window.addEventListener('deviceorientation', alInclinar);
     setTimeout(function () { if (!vioSensor) modoBotones(); }, 2500);
   }
   var vioSensor = false;
@@ -136,7 +136,7 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
   var carrilAct = 9, carril = 0;
   function alInclinar(ev) {
     if (ev.gamma == null) return;
-    vioSensor = true;
+    if (!vioSensor) { vioSensor = true; sensor = true; $('botones').style.display = 'none'; $('ayuda-juego').innerHTML = 'Inclina el celular para cambiar de carril<br><b>Tocá la pantalla para saltar</b>'; }
     var ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0, v;
     if (ang === 90) v = ev.beta; else if (ang === -90 || ang === 270) v = -ev.beta; else v = ev.gamma;
     if (carril === 0) { if (v < -16) carril = -1; else if (v > 16) carril = 1; }
