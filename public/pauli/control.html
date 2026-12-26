@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#5a2a9
 .p.si{display:flex}
 h1{margin:0;font-size:34px}
 p{margin:0;font-size:20px;opacity:.9;line-height:1.35}
+p.paso{font-size:30px;font-weight:700;opacity:1;line-height:1.4}
 .b{border:0;border-radius:999px;background:#ffd84a;color:#4a1a00;font:700 30px Fredoka,system-ui,sans-serif;padding:20px 44px;box-shadow:0 6px 0 #c08a00}
 .b:active{transform:translateY(4px);box-shadow:0 2px 0 #c08a00}
 .b.chico{font-size:20px;padding:12px 26px;background:#fff;color:#3a1670;box-shadow:0 4px 0 #b9a6e0}
@@ -36,8 +37,9 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
 
 <div class="p si" id="p-entrar">
   <h1>🏃‍♀️ Pauli corre</h1>
-  <p>Vas a jugar inclinando el celular.<br>Tenelo parado, con la pantalla hacia vos.</p>
-  <button class="b" id="b-entrar">¡Listo!</button>
+  <p class="paso">📱 Inclinalo para moverte<br>⬅️ ➡️</p>
+  <p class="paso">👆 Tocá para saltar</p>
+  <button class="b" id="b-entrar">¡A jugar!</button>
 </div>
 
 <div class="p" id="p-inicio">
@@ -50,7 +52,7 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
 <div class="p" id="p-juego">
   <div id="zona">
     <div id="pista"><div>⬅️</div><div class="on">🏃‍♀️</div><div>➡️</div></div>
-    <p id="ayuda-juego">Inclina el celular para cambiar de carril<br><b>Tocá la pantalla para saltar</b></p>
+    <p id="ayuda-juego" class="paso">📱 Inclinalo ⬅️ ➡️<br>👆 Tocá para saltar</p>
     <div id="botones"><button data-k="izq">◀</button><button class="s" data-k="salta">SALTA</button><button data-k="der">▶</button></div>
   </div>
 </div>
@@ -84,7 +86,7 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
   </div>
 </div>
 
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script src="lib/supabase.js"></script>
 <script>
 (function () {
@@ -138,14 +140,14 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
   function modoBotones() {
     sensor = false;
     $('botones').style.display = 'flex';
-    $('ayuda-juego').innerHTML = 'Usá los botones';
+    $('ayuda-juego').innerHTML = '👇 Usá los botones';
   }
 
   /* ---- inclinación → carril (-1, 0, 1), con margen para que no tiemble ---- */
   var carrilAct = 9, carril = 0;
   function alInclinar(ev) {
     if (ev.gamma == null) return;
-    if (!vioSensor) { vioSensor = true; sensor = true; $('botones').style.display = 'none'; $('ayuda-juego').innerHTML = 'Inclina el celular para cambiar de carril<br><b>Tocá la pantalla para saltar</b>'; }
+    if (!vioSensor) { vioSensor = true; sensor = true; $('botones').style.display = 'none'; $('ayuda-juego').innerHTML = '📱 Inclinalo ⬅️ ➡️<br>👆 Tocá para saltar'; }
     var ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0, v;
     if (ang === 90) v = ev.beta; else if (ang === -90 || ang === 270) v = -ev.beta; else v = ev.gamma;
     /* sensibilidad 1..10 (panel de la tele): ángulo para cambiar de carril de 30° a 7,5°; vuelve al centro a la mitad */
