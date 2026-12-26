@@ -2,8 +2,10 @@
    Si cambiás algo acá, cambiá también "id" para que el dispositivo descarte los ajustes guardados.
    El ranking se guarda aparte y no se borra al cambiar el id. */
 window.PAULI_CONFIG = {
-  id: 'pauli-8-6',
+  id: 'pauli-8-7',
   ranking: 'r1',          /* cambiarlo borra el ranking guardado al abrir el juego (una sola vez) */
+  /* sala en internet para jugar con el celular (Supabase Realtime, clave pública) */
+  realtime: { url: 'https://qsqhbzwtidqxxeaoepcl.supabase.co', clave: 'sb_publishable_GKXNx5AukBCYtzERTSweTg_gPxAE6j-' },
   pin: '1234',              /* solo para el modo táctil; con control se entra con ↑ ↑ ↓ ↓ en la pantalla de inicio */
   ajustes: {
     vidas: 3,               /* corazones por partida */
@@ -22,6 +24,7 @@ window.PAULI_CONFIG = {
     pedirNombre: true,      /* al terminar, cargar el nombre con el teclado en pantalla */
     largoNombre: 10,
     segundosRanking: 20,    /* el ranking final vuelve solo al inicio */
+    celular: true,          /* se juega escaneando el QR con el celular (necesita internet); false = control remoto o teclado */
     sonido: true,
     musica: true,
     volumen: 7,             /* 0 a 10 */

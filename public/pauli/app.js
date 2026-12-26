@@ -164,6 +164,7 @@
     mostrar('pin', p === 'pin');
     if (p !== 'juego' && p !== 'cuenta' && p !== 'pausa') musicaOff();
     if (p === 'inicio') pintarInicio();
+    if (window.Celular && Celular.activo) Celular.estado({ p: p, nombre: AJ.pedirNombre, largo: AJ.largoNombre });
   }
 
   /* ---------- inicio ---------- */
@@ -171,8 +172,34 @@
   function pintarInicio() {
     $('b-jugar').className = 'btn grande' + (inicioSel === 0 ? ' sel' : '');
     $('b-ranking').className = 'btn chico' + (inicioSel === 1 ? ' sel' : '');
-    $('inicio-ayuda').innerHTML = est.modo === 'tactil' ? 'Tocá JUGAR' : window.Android ? 'Apretá el botón del centro para jugar' : 'Apretá Enter para jugar';
+    var cel = window.Celular && Celular.activo && AJ.celular;
+    mostrar('inicio-botones', !cel); mostrar('inicio-qr-caja', !!cel);
+    if (cel && !$('inicio-qr').firstChild) Celular.dibujarQR($('inicio-qr'));
+    $('inicio-ayuda').innerHTML = cel ? 'Escaneá el código con tu celular para jugar' : est.modo === 'tactil' ? 'Tocá JUGAR' : window.Android ? 'Apretá el botón del centro para jugar' : 'Apretá Enter para jugar';
   }
+
+  /* ---------- control con el celular (celular.js) ---------- */
+  if (window.Celular && Celular.activo) Celular.alMensaje = function (m) {
+    if (!AJ.celular) return;
+    if (m.t === 'hola') { Celular.reenviar(); return; }
+    if (m.t === 'k') { tecla(m.k); return; }
+    if (m.t === 'jugar') {
+      if (pantalla === 'ranking') ir('inicio');
+      if (pantalla === 'inicio') { inicioSel = 0; jugar(); }
+      return;
+    }
+    if (m.t === 'ranking' && pantalla === 'inicio') { ultimaId = null; verRanking(false); return; }
+    if (m.t === 'carril' && pantalla === 'juego' && J && !J.fin) {
+      var c = Math.max(-1, Math.min(1, m.c | 0));
+      while (J.carril !== c) mover(c > J.carril ? 1 : -1);
+      return;
+    }
+    if (m.t === 'salta' && pantalla === 'juego' && J && !J.fin) { saltar(); return; }
+    if (m.t === 'nombre' && pantalla === 'fin' && finRes) {
+      nombre = String(m.n || '').replace(/[<>]/g, '').slice(0, AJ.largoNombre);
+      confirmarNombre();
+    }
+  };
 
   /* =====================================================================
      MOTOR DEL JUEGO
@@ -603,6 +630,7 @@
       f.push(sec('Pantalla'));
       f.push(num('Calidad de imagen', 'calidad', 50, 100, 25, function (v) { return v + ' %'; }, 'Bajarla si el juego va lento en el equipo.'));
       f.push(bool('Mostrar cuadros por segundo', 'fps'));
+      f.push(bool('Jugar con el celular (QR)', 'celular'));
       f.push(acc('orientar', 'Reorientar la pantalla', function () { cerrarAdmin(); pedirOrientacion(); }));
       f.push(sec('Otros (fábrica no borra el ranking)'));
       f.push(acc('fabrica', 'Valores de fábrica', function () { var r = est.rot, m = est.modo; est = deFabrica(); est.rot = r; est.modo = m; AJ = est.aj; guardar(); aviso = 'Ajustes de fábrica restaurados'; }, true));

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3a1670">
+<title>Pauli corre · control</title>
+<style>
+@font-face{font-family:Fredoka;src:url(assets/fonts/Fredoka.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#5a2a9a,#2a1660);color:#fff;font-family:Fredoka,system-ui,sans-serif;touch-action:manipulation}
+.p{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:22px}
+.p.si{display:flex}
+h1{margin:0;font-size:34px}
+p{margin:0;font-size:20px;opacity:.9;line-height:1.35}
+.b{border:0;border-radius:999px;background:#ffd84a;color:#4a1a00;font:700 30px Fredoka,system-ui,sans-serif;padding:20px 44px;box-shadow:0 6px 0 #c08a00}
+.b:active{transform:translateY(4px);box-shadow:0 2px 0 #c08a00}
+.b.chico{font-size:20px;padding:12px 26px;background:#fff;color:#3a1670;box-shadow:0 4px 0 #b9a6e0}
+#estado{position:fixed;top:max(10px,env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:14px;opacity:.75;z-index:5}
+#pista{display:flex;gap:10px}
+#pista div{width:80px;height:110px;border-radius:18px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:44px}
+#pista div.on{background:#ffd84a}
+#zona{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#botones{display:none;gap:12px;width:100%;max-width:420px}
+#botones button{flex:1;height:120px;border:0;border-radius:24px;font:700 26px Fredoka,system-ui,sans-serif;background:#fff;color:#3a1670}
+#botones button.s{background:#ffd84a;color:#4a1a00}
+input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius:18px;border:0;width:100%;max-width:340px;text-align:center;-webkit-user-select:text;user-select:text}
+#pad{display:grid;grid-template-columns:repeat(3,86px);grid-template-rows:repeat(3,86px);gap:10px}
+#pad button{border:0;border-radius:20px;font:700 30px Fredoka,system-ui,sans-serif;background:#fff;color:#3a1670}
+#pad .ok{background:#ffd84a}
+</style>
+</head>
+<body>
+<div id="estado">Conectando…</div>
+
+<div class="p si" id="p-entrar">
+  <h1>🏃‍♀️ Pauli corre</h1>
+  <p>Vas a jugar inclinando el celular.<br>Tenelo parado, con la pantalla hacia vos.</p>
+  <button class="b" id="b-entrar">¡Listo!</button>
+</div>
+
+<div class="p" id="p-inicio">
+  <h1>¡Hola!</h1>
+  <p>Mirá la tele 📺</p>
+  <button class="b" id="b-jugar">JUGAR</button>
+  <button class="b chico" id="b-rk">🏆 Ver ranking</button>
+</div>
+
+<div class="p" id="p-juego">
+  <div id="zona">
+    <div id="pista"><div>⬅️</div><div class="on">🏃‍♀️</div><div>➡️</div></div>
+    <p id="ayuda-juego">Inclina el celular para cambiar de carril<br><b>Tocá la pantalla para saltar</b></p>
+    <div id="botones"><button data-k="izq">◀</button><button class="s" data-k="salta">SALTA</button><button data-k="der">▶</button></div>
+  </div>
+</div>
+
+<div class="p" id="p-nombre">
+  <h1>¡Terminaste!</h1>
+  <p>Escribí tu nombre para el ranking</p>
+  <input id="nombre" maxlength="10" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+  <button class="b" id="b-nombre">Guardar</button>
+</div>
+
+<div class="p" id="p-espera">
+  <h1 id="espera-t">Mirá la tele 📺</h1>
+  <p id="espera-p"></p>
+  <button class="b" id="b-otra" style="display:none">Jugar otra vez</button>
+</div>
+
+<div class="p" id="p-pad">
+  <p id="pad-t">Usá las flechas</p>
+  <div id="pad">
+    <span></span><button data-k="arriba">▲</button><span></span>
+    <button data-k="izq">◀</button><button class="ok" data-k="ok">OK</button><button data-k="der">▶</button>
+    <span></span><button data-k="abajo">▼</button><button data-k="atras">↩</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+(function () {
+  var R = (window.PAULI_CONFIG || {}).realtime || {};
+  var sala = (location.search.match(/[?&]s=([a-z0-9]{6})/) || [])[1];
+  var $ = function (id) { return document.getElementById(id); };
+  var est = $('estado');
+  if (!sala) { est.innerHTML = 'Falta el código: escaneá el QR de la tele'; return; }
+
+  var cli = supabase.createClient(R.url, R.clave, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 30 } } });
+  var canal = cli.channel('pauli-' + sala, { config: { broadcast: { self: false } } });
+  var listo = false, tele = '', entro = false, sensor = false;
+  function enviar(m) { if (listo) canal.send({ type: 'broadcast', event: 'cel', payload: m }); }
+  canal.on('broadcast', { event: 'tele' }, function (m) { est.innerHTML = '✅ Conectado a la tele'; cambio(m.payload || {}); })
+    .subscribe(function (s) {
+      if (s === 'SUBSCRIBED') { listo = true; est.innerHTML = 'Buscando la tele…'; enviar({ t: 'hola' }); }
+      else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') { listo = false; est.innerHTML = 'Sin conexión: revisá internet'; }
+    });
+  setInterval(function () { enviar({ t: 'hola' }); }, 8000);
+
+  function ver(id) { ['p-entrar', 'p-inicio', 'p-juego', 'p-nombre', 'p-espera', 'p-pad'].forEach(function (p) { $(p).className = 'p' + (p === id ? ' si' : ''); }); }
+  var info = {};
+  function cambio(e) {
+    info = e; tele = e.p;
+    if (!entro) return;
+    if (tele === 'inicio') ver('p-inicio');
+    else if (tele === 'cuenta' || tele === 'juego') { ver('p-juego'); carrilAct = 9; }
+    else if (tele === 'fin') {
+      if (e.nombre) { $('nombre').maxLength = e.largo || 10; $('nombre').value = ''; ver('p-nombre'); }
+      else { $('espera-t').innerHTML = '¡Terminaste!'; $('espera-p').innerHTML = 'Mirá tu puntaje en la tele'; $('b-otra').style.display = 'none'; ver('p-espera'); }
+    }
+    else if (tele === 'ranking') { $('espera-t').innerHTML = '🏆 Ranking'; $('espera-p').innerHTML = 'Mirá la tele'; $('b-otra').style.display = ''; ver('p-espera'); }
+    else if (tele === 'pausa') { $('pad-t').innerHTML = 'Pausa: elegí con las flechas'; ver('p-pad'); }
+    else { $('pad-t').innerHTML = 'Usá las flechas'; ver('p-pad'); }
+  }
+
+  /* ---- entrar: pide permiso para el sensor (iPhone lo exige tras un toque) ---- */
+  $('b-entrar').onclick = function () {
+    var listoSensor = function (ok) { sensor = ok; entro = true; preparar(); if (tele) cambio(info); else ver('p-inicio'); enviar({ t: 'hola' }); };
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(function (r) { listoSensor(r === 'granted'); }).catch(function () { listoSensor(false); });
+    } else listoSensor(!!window.DeviceOrientationEvent);
+  };
+  function preparar() {
+    if (sensor) window.addEventListener('deviceorientation', alInclinar);
+    setTimeout(function () { if (!vioSensor) modoBotones(); }, 2500);
+  }
+  var vioSensor = false;
+  function modoBotones() {
+    sensor = false;
+    $('botones').style.display = 'flex';
+    $('ayuda-juego').innerHTML = 'Usá los botones';
+  }
+
+  /* ---- inclinación → carril (-1, 0, 1), con margen para que no tiemble ---- */
+  var carrilAct = 9, carril = 0;
+  function alInclinar(ev) {
+    if (ev.gamma == null) return;
+    vioSensor = true;
+    var ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0, v;
+    if (ang === 90) v = ev.beta; else if (ang === -90 || ang === 270) v = -ev.beta; else v = ev.gamma;
+    if (carril === 0) { if (v < -16) carril = -1; else if (v > 16) carril = 1; }
+    else if (carril === -1) { if (v > -8) carril = v > 16 ? 1 : 0; }
+    else { if (v < 8) carril = v < -16 ? -1 : 0; }
+    if (carril !== carrilAct && tele === 'juego') { carrilAct = carril; enviar({ t: 'carril', c: carril }); marcar(); }
+    else if (carril !== carrilAct) marcar();
+  }
+  function marcar() { var d = $('pista').children; for (var i = 0; i < 3; i++) d[i].className = i === carril + 1 ? 'on' : ''; }
+
+  /* ---- toques ---- */
+  $('p-juego').addEventListener('touchstart', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button');
+    if (b) { var k = b.getAttribute('data-k'); if (k === 'salta') enviar({ t: 'salta' }); else enviar({ t: 'k', k: k }); }
+    else if (sensor) enviar({ t: 'salta' });
+    ev.preventDefault();
+  }, { passive: false });
+  $('b-jugar').onclick = function () { enviar({ t: 'jugar' }); };
+  $('b-otra').onclick = function () { enviar({ t: 'jugar' }); };
+  $('b-rk').onclick = function () { enviar({ t: 'ranking' }); };
+  $('b-nombre').onclick = function () { enviar({ t: 'nombre', n: $('nombre').value }); $('nombre').blur(); };
+  $('nombre').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('b-nombre').onclick(); });
+  [].forEach.call(document.querySelectorAll('#pad button'), function (b) { b.onclick = function () { enviar({ t: 'k', k: b.getAttribute('data-k') }); }; });
+})();
+</script>
+</body>
+</html>

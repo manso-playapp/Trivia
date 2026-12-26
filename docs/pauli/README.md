@@ -4,6 +4,19 @@
 
 Corredor de tres carriles en una ciudad de animales: Pauli corre, junta monedas con huellita y esquiva cajas, vallas y conos. Se juega en un televisor vertical con el control del Fire TV (o táctil). Cada partida suma puntos y al final se muestra el ranking de los 10 mejores. Web estática en `public/pauli/`, misma base que la ruleta de Pilar XV ([guía de juegos offline](../GUIA-JUEGOS-OFFLINE.md)). No usa Next ni Supabase ni red.
 
+## Jugar con el celular (QR)
+
+Desde diciembre 2026 la opción principal (sin el Fire TV Stick): el juego se abre en el **navegador del Smart TV** desde la dirección publicada en Vercel y en la pantalla de inicio aparece un **QR**. Se escanea con el celular, se toca "¡Listo!" (el iPhone pide permiso para el sensor de movimiento) y se juega:
+
+- **Inclinar el celular** a la izquierda o la derecha: cambia de carril (centro = carril del medio).
+- **Tocar la pantalla**: salta. Si el celular no da el sensor, aparecen botones ◀ SALTA ▶.
+- Al terminar, el nombre se escribe en el celular. Desde el celular también se ve el ranking y se vuelve a jugar.
+- Para el orientado y el panel, el celular muestra flechas, OK y Atrás.
+
+**Necesita internet** en la tele y en el celular (el celular puede usar sus datos). La conexión pasa por un canal de Supabase Realtime (proyecto `manso-playapp's Project`, clave pública en `config.js`, sin base de datos). El código de sala queda guardado en la tele, así el QR no cambia entre partidas. Se apaga en el panel (Pantalla → "Jugar con el celular") y vuelve a control remoto o teclado. El sonido en la tele arranca recién cuando se aprieta una tecla del control de la tele (regla de los navegadores).
+
+Archivos: `celular.js` (lado de la tele), `control.html` (página del celular), `lib/supabase.js` y `lib/qrcode.js` (MIT).
+
 ## Cómo se juega
 
 | | Control remoto | Táctil |
