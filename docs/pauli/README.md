@@ -11,7 +11,8 @@ Desde diciembre 2026 la opción principal (sin el Fire TV Stick): el juego se ab
 - **Inclinar el celular** a la izquierda o la derecha: cambia de carril (centro = carril del medio).
 - **Tocar la pantalla**: salta. Si el celular no da el sensor, aparecen botones ◀ SALTA ▶.
 - Al terminar, el nombre se escribe en el celular. Desde el celular también se ve el ranking y se vuelve a jugar.
-- Para el orientado y el panel, el celular muestra flechas, OK y Atrás.
+- **Panel desde el celular**: en la pantalla "¡Hola!" del celular, tocar 5 veces seguidas el título; la tele pide el PIN (`1234`) y se escribe en el celular. Después el celular muestra flechas, OK y Atrás para manejar el panel. Ahí está "Sensibilidad al inclinar" (Pantalla).
+- Los archivos propios se cargan con `?v=N` en `index.html` y `control.html`: subir N en cada publicación para que el navegador no use la versión vieja.
 
 **Necesita internet** en la tele y en el celular (el celular puede usar sus datos). La conexión pasa por un canal de Supabase Realtime (proyecto `manso-playapp's Project`, clave pública en `config.js`, sin base de datos). El código de sala queda guardado en la tele, así el QR no cambia entre partidas. Se apaga en el panel (Pantalla → "Jugar con el celular") y vuelve a control remoto o teclado. El sonido en la tele arranca recién cuando se aprieta una tecla del control de la tele (regla de los navegadores).
 

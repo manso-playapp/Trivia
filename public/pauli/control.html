@@ -41,7 +41,7 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
 </div>
 
 <div class="p" id="p-inicio">
-  <h1>¡Hola!</h1>
+  <h1 id="hola">¡Hola!</h1>
   <p>Mirá la tele 📺</p>
   <button class="b" id="b-jugar">JUGAR</button>
   <button class="b chico" id="b-rk">🏆 Ver ranking</button>
@@ -68,6 +68,13 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
   <button class="b" id="b-otra" style="display:none">Jugar otra vez</button>
 </div>
 
+<div class="p" id="p-pin">
+  <h1>Panel de la tele</h1>
+  <p>Escribí el PIN</p>
+  <input id="pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off">
+  <button class="b" id="b-pin">Entrar</button>
+</div>
+
 <div class="p" id="p-pad">
   <p id="pad-t">Usá las flechas</p>
   <div id="pad">
@@ -77,7 +84,7 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
   </div>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js?v=9"></script>
 <script src="lib/supabase.js"></script>
 <script>
 (function () {
@@ -98,7 +105,7 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
     });
   setInterval(function () { enviar({ t: 'hola' }); }, 8000);
 
-  function ver(id) { ['p-entrar', 'p-inicio', 'p-juego', 'p-nombre', 'p-espera', 'p-pad'].forEach(function (p) { $(p).className = 'p' + (p === id ? ' si' : ''); }); }
+  function ver(id) { ['p-entrar', 'p-inicio', 'p-juego', 'p-nombre', 'p-espera', 'p-pin', 'p-pad'].forEach(function (p) { $(p).className = 'p' + (p === id ? ' si' : ''); }); }
   var info = {};
   function cambio(e) {
     info = e; tele = e.p;
@@ -111,6 +118,8 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
     }
     else if (tele === 'ranking') { $('espera-t').innerHTML = '🏆 Ranking'; $('espera-p').innerHTML = 'Mirá la tele'; $('b-otra').style.display = ''; ver('p-espera'); }
     else if (tele === 'pausa') { $('pad-t').innerHTML = 'Pausa: elegí con las flechas'; ver('p-pad'); }
+    else if (tele === 'pin') { $('pin').value = ''; ver('p-pin'); }
+    else if (tele === 'admin') { $('pad-t').innerHTML = 'Panel: ▲▼ fila · ◀▶ valor · OK · ↩ volver'; ver('p-pad'); }
     else { $('pad-t').innerHTML = 'Usá las flechas'; ver('p-pad'); }
   }
 
@@ -159,6 +168,10 @@ input{font:600 30px Fredoka,system-ui,sans-serif;padding:14px 18px;border-radius
   $('b-jugar').onclick = function () { enviar({ t: 'jugar' }); };
   $('b-otra').onclick = function () { enviar({ t: 'jugar' }); };
   $('b-rk').onclick = function () { enviar({ t: 'ranking' }); };
+  /* panel de operador: 5 toques seguidos en "¡Hola!" abren el PIN en la tele */
+  var toques = 0, tq = 0;
+  $('hola').onclick = function () { var a = Date.now(); toques = a - tq < 800 ? toques + 1 : 1; tq = a; if (toques >= 5) { toques = 0; enviar({ t: 'admin' }); } };
+  $('b-pin').onclick = function () { enviar({ t: 'pin', v: $('pin').value }); $('pin').value = ''; $('pin').blur(); };
   $('b-nombre').onclick = function () { enviar({ t: 'nombre', n: $('nombre').value }); $('nombre').blur(); };
   $('nombre').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('b-nombre').onclick(); });
   [].forEach.call(document.querySelectorAll('#pad button'), function (b) { b.onclick = function () { enviar({ t: 'k', k: b.getAttribute('data-k') }); }; });

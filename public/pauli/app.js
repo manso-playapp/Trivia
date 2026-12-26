@@ -188,6 +188,8 @@
       if (pantalla === 'inicio') { inicioSel = 0; jugar(); }
       return;
     }
+    if (m.t === 'admin' && pantalla === 'inicio') { abrirPin(); return; }
+    if (m.t === 'pin' && pantalla === 'pin') { if (String(m.v) === est.pin) abrirAdmin(); else { SFX.golpe(); Celular.reenviar(); } return; }
     if (m.t === 'ranking' && pantalla === 'inicio') { ultimaId = null; verRanking(false); return; }
     if (m.t === 'carril' && pantalla === 'juego' && J && !J.fin) {
       var c = Math.max(-1, Math.min(1, m.c | 0));
