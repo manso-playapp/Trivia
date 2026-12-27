@@ -6,6 +6,7 @@ window.PAULI_CONFIG = {
   ranking: 'r1',          /* cambiarlo borra el ranking guardado al abrir el juego (una sola vez) */
   /* sala en internet para jugar con el celular (Supabase Realtime, clave pública) */
   realtime: { url: 'https://qsqhbzwtidqxxeaoepcl.supabase.co', clave: 'sb_publishable_GKXNx5AukBCYtzERTSweTg_gPxAE6j-' },
+  giro: 270,               /* en pantallas horizontales el juego se gira solo (tele colgada vertical). null = no girar */
   pin: '1234',              /* PIN del panel (táctil y celular). Con mouse: mantener apretado 2 s arriba a la izquierda del inicio; con control: ↑ ↑ ↓ ↓ */
   ajustes: {
     vidas: 3,               /* corazones por partida */

@@ -37,7 +37,14 @@
   var est = leer(), AJ = est.aj;
   function guardar() { try { window.localStorage.setItem(KEY, JSON.stringify(est)); } catch (x) {} }
   /* ?girar=0|90|180|270 en la dirección fija la rotación (tele colgada vertical que el navegador muestra horizontal) */
-  (function () { var m = /[?&]girar=(0|90|180|270)\b/.exec(location.search); if (m) { est.rot = +m[1]; guardar(); } })();
+  (function () {
+    var m = /[?&]girar=(0|90|180|270)\b/.exec(location.search);
+    if (m) { est.rot = +m[1]; est.giroManual = true; guardar(); return; }
+    /* la tele del cumple está colgada vertical pero el navegador emite horizontal: se gira solo,
+       salvo que se haya elegido otro giro desde el panel */
+    var W = window.innerWidth, H = window.innerHeight;
+    if (!window.Android && !est.giroManual && W > H && typeof CFG.giro === 'number') { est.rot = CFG.giro; guardar(); }
+  })();
   var partidas = [];
   try { partidas = JSON.parse(window.localStorage.getItem(KEY_RK)) || []; } catch (x) { partidas = []; }
   function guardarRanking() { try { window.localStorage.setItem(KEY_RK, JSON.stringify(partidas)); } catch (x) {} }
@@ -602,6 +609,8 @@
       });
       f.push(acc('borrar', 'Borrar todo el ranking', function () { partidas = []; guardarRanking(); aviso = 'Ranking borrado'; }, true));
     } else if (TABS[tab][0] === 'juego') {
+      f.push(sec('Pantalla'));
+      f.push({ tipo: 'giro', et: 'Girar la imagen' });
       f.push(sec('Cómo se juega'));
       f.push({ tipo: 'modo', et: 'Se juega con' });
       if (AJ.celular) f.push(num('Sensibilidad al inclinar', 'sensibilidad', 1, 10, 1, function (v) { return v + (v <= 3 ? ' (inclinar mucho)' : v >= 8 ? ' (con poquito)' : ''); }));
@@ -644,6 +653,7 @@
   function valorFila(r) {
     if (r.tipo === 'num') { var v = AJ[r.k]; return '<span class="fl">◀ </span>' + (r.fmt ? r.fmt(v) : v) + '<span class="fl"> ▶</span>'; }
     if (r.tipo === 'bool') return '<span class="fl">◀ </span>' + (AJ[r.k] ? 'Sí' : 'No') + '<span class="fl"> ▶</span>';
+    if (r.tipo === 'giro') return '<span class="fl">◀ </span>' + (est.rot || 0) + '°<span class="fl"> ▶</span>';
     if (r.tipo === 'modo') return '<span class="fl">◀ </span>' + (AJ.celular ? 'Celular (QR)' : est.modo === 'tactil' ? 'Pantalla táctil' : 'Control o teclado') + '<span class="fl"> ▶</span>';
     if (r.tipo === 'partida') return confirma === r.id ? '¿Borrar? OK de nuevo' : r.va;
     return '';
@@ -675,6 +685,7 @@
       if (r.k === 'nivel3' && AJ.nivel3 <= AJ.nivel2) AJ.nivel2 = Math.max(50, AJ.nivel3 - 50);
       if (r.k === 'velInicial' && AJ.velMax < AJ.velInicial) AJ.velMax = AJ.velInicial;
     } else if (r.tipo === 'bool') AJ[r.k] = !AJ[r.k];
+    else if (r.tipo === 'giro') { est.rot = ((est.rot || 0) + (dir < 0 ? 270 : 90)) % 360; est.giroManual = true; ajustar(); }
     else if (r.tipo === 'modo') {
       var MODOS = ['celular', 'control', 'tactil'], act = AJ.celular ? 0 : est.modo === 'tactil' ? 2 : 1, nu = MODOS[(act + (dir < 0 ? 2 : 1)) % 3];
       AJ.celular = nu === 'celular'; if (nu !== 'celular') est.modo = nu;
@@ -874,7 +885,7 @@
         var i2 = +n.getAttribute('data-fila'), r = filas[i2], q = enEscenario(x, y);
         if (!elegible(i2)) return;
         filaSel = i2;
-        if (r.tipo === 'num' || r.tipo === 'bool' || r.tipo === 'modo') { cambiar(r, q[0] < 540 ? -1 : 1); confirma = ''; pintarAdmin(); }
+        if (r.tipo === 'num' || r.tipo === 'bool' || r.tipo === 'modo' || r.tipo === 'giro') { cambiar(r, q[0] < 540 ? -1 : 1); confirma = ''; pintarAdmin(); }
         else okFila(r);
       }
     }
