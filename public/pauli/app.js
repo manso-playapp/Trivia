@@ -429,7 +429,7 @@
   }
   function dibujar() {
     medirFps();
-    Mundo3D.calidad(AJ.calidad / 100);
+    calidadAuto();
     Mundo3D.dibujar(J, { DEF: DEF, IMG: IMG, corre: pantalla === 'juego' && J && !J.fin });
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 1080, 1920);
     if (!J) return;
@@ -456,7 +456,19 @@
       ctx.globalAlpha = 1;
     }
     if (J.fin) textoBorde(J.fin, 540, 900, 130, '#fff', '#c0306a');
-    if (AJ.fps) textoBorde(Math.round(fpsProm) + ' cps', 40, 1880, 40, '#b8ffb0', '#000', 'left');
+    if (AJ.fps) textoBorde(Math.round(fpsProm) + ' cps · ' + Math.round(qAuto * 100) + '%', 40, 1880, 40, '#b8ffb0', '#000', 'left');
+  }
+  /* calidad automática: si la tele no llega a ~45 cuadros por segundo, baja la resolución interna (hasta 50 %) */
+  var qAuto = 1, qT = 0;
+  function calidadAuto() {
+    var tope = AJ.calidad / 100, ahora = Date.now();
+    if (!AJ.calidadAuto) qAuto = tope;
+    else if (pantalla === 'juego' && ahora - qT > 1500) {
+      if (fpsProm < 45 && qAuto > 0.5) { qAuto = Math.max(0.5, qAuto - 0.1); qT = ahora; }
+      else if (fpsProm > 57 && qAuto < tope && ahora - qT > 5000) { qAuto = Math.min(tope, qAuto + 0.05); qT = ahora; }
+    }
+    if (qAuto > tope) qAuto = tope;
+    Mundo3D.calidad(qAuto);
   }
   /* cuadros por segundo, promediados: para medir la fluidez en el televisor */
   var fpsProm = 60, fpsAnt = 0;
@@ -464,7 +476,7 @@
 
   var ultimo = 0, raf = window.requestAnimationFrame || function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
   function bucle(ts) {
-    var dt = ultimo ? Math.min(0.05, (ts - ultimo) / 1000) : 0.016;
+    var dt = ultimo ? Math.min(0.1, (ts - ultimo) / 1000) : 0.016;
     ultimo = ts;
     if (J && (pantalla === 'juego' || pantalla === 'cuenta')) paso(dt);
     if (pantalla === 'juego' || pantalla === 'cuenta' || pantalla === 'pausa' || (pantalla === 'fin' && J)) dibujar();
@@ -641,7 +653,8 @@
       f.push(sec('Pantalla y sonido'));
       f.push(bool('Música durante la partida', 'musica'));
       f.push(acc('probar', 'Probar sonido', function () { SFX.record(); }));
-      f.push(num('Calidad de imagen', 'calidad', 50, 100, 25, function (v) { return v + ' %'; }, 'Bajarla si el juego va lento en el equipo.'));
+      f.push(bool('Calidad automática', 'calidadAuto'));
+      f.push(num('Calidad máxima', 'calidad', 50, 100, 25, function (v) { return v + ' %'; }));
       f.push(bool('Mostrar cps (prueba)', 'fps'));
       f.push(acc('orientar', 'Reorientar la pantalla', function () { cerrarAdmin(); pedirOrientacion(); }));
       f.push(acc('fabrica', 'Valores de fábrica (no borra el ranking)', function () { var r = est.rot, m = est.modo; est = deFabrica(); est.rot = r; est.modo = m; AJ = est.aj; guardar(); aviso = 'Ajustes de fábrica restaurados'; }, true));

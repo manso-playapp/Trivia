@@ -121,9 +121,15 @@
     plano(4.2, 197, 0xe896bd, -5.3, 0.15); plano(4.2, 197, 0xe896bd, 5.3, 0.15);
     plano(0.25, 197, 0xffffff, -3.65, 0.16); plano(0.25, 197, 0xffffff, 3.65, 0.16);
     var rmat = new T.MeshBasicMaterial({ color: 0xffffff });
-    for (var i = 0; i < 44; i++) [-LANE / 2, LANE / 2].forEach(function (x) {
-      var r = new T.Mesh(new T.PlaneGeometry(0.14, 2), rmat); r.rotation.x = -Math.PI / 2; r.position.set(x, 0.02, 0); r.userData.z0 = 10 - i * 5; esc.add(r); rayas.push(r);
+    /* las 88 rayas de los carriles en una sola malla (una sola llamada de dibujo) */
+    var rp = [], ri = [], nv = 0;
+    for (var i = 0; i < 45; i++) [-LANE / 2, LANE / 2].forEach(function (x) {
+      var z = 10 - i * 5;
+      rp.push(x - 0.07, 0, z - 1, x + 0.07, 0, z - 1, x + 0.07, 0, z + 1, x - 0.07, 0, z + 1);
+      ri.push(nv, nv + 2, nv + 1, nv, nv + 3, nv + 2); nv += 4;
     });
+    var rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3)); rg.setIndex(ri);
+    var rm = new T.Mesh(rg, rmat); rm.position.y = 0.02; rm.frustumCulled = false; esc.add(rm); rayas.push(rm);
 
     ['caja', 'valla', 'cono', 'farol'].forEach(function (n) { TX[n] = tex('assets/' + n + '.png'); });
     TX.moneda = texLienzo(monedaCanvas);
@@ -207,7 +213,7 @@
     for (i = 0; i < ciudad.length; i++) { m = ciudad[i]; z = m.userData.z0 + d % LARGO; if (z > 40) z -= LARGO; m.position.z = z; }
     for (i = 0; i < faroles.length; i++) { m = faroles[i]; z = m.userData.z0 + d % 216; if (z > 12) z -= 216; m.position.z = z; }
     for (i = 0; i < brillos.length; i++) brillos[i].position.z = brillos[i].userData.f.position.z;
-    for (i = 0; i < rayas.length; i++) { m = rayas[i]; z = m.userData.z0 + d % 220; if (z > 12) z -= 220; m.position.z = z; }
+    rayas[0].position.z = d % 5;
 
     soltarTodo();
     var px = J ? J.px : 0;

@@ -30,7 +30,8 @@ window.PAULI_CONFIG = {
     sonido: true,
     musica: true,
     volumen: 7,             /* 0 a 10 */
-    calidad: 100,           /* resolución interna del juego, en %: bajarla si el equipo va lento */
+    calidad: 100,           /* resolución interna máxima del juego, en % */
+    calidadAuto: true,      /* baja la resolución sola si el equipo no llega a ~45 cuadros por segundo */
     fps: true               /* muestra abajo a la izquierda los cuadros por segundo (para probar en el televisor) */
   }
 };
