@@ -36,6 +36,8 @@
   }
   var est = leer(), AJ = est.aj;
   function guardar() { try { window.localStorage.setItem(KEY, JSON.stringify(est)); } catch (x) {} }
+  /* ?girar=0|90|180|270 en la dirección fija la rotación (tele colgada vertical que el navegador muestra horizontal) */
+  (function () { var m = /[?&]girar=(0|90|180|270)\b/.exec(location.search); if (m) { est.rot = +m[1]; guardar(); } })();
   var partidas = [];
   try { partidas = JSON.parse(window.localStorage.getItem(KEY_RK)) || []; } catch (x) { partidas = []; }
   function guardarRanking() { try { window.localStorage.setItem(KEY_RK, JSON.stringify(partidas)); } catch (x) {} }

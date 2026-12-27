@@ -11,6 +11,7 @@ Desde diciembre 2026 la opción principal (sin el Fire TV Stick): el juego se ab
 - **Inclinar el celular** a la izquierda o la derecha: cambia de carril (centro = carril del medio).
 - **Tocar la pantalla**: salta. Si el celular no da el sensor, aparecen botones ◀ SALTA ▶.
 - Al terminar, el nombre se escribe en el celular. Desde el celular también se ve el ranking y se vuelve a jugar.
+- **Tele vertical que el navegador muestra horizontal**: abrir `mansoestudiocreativo.com/pauli/?girar=270` (o 90 si queda cabeza abajo). Queda guardado en esa tele.
 - **Panel con mouse o dedo en la tele**: mantener apretado 2 segundos en la esquina de arriba a la izquierda del inicio (sin PIN). Dentro, clic en las solapas y en las filas (lado izquierdo baja, derecho sube).
 - **Panel desde el celular**: en la pantalla "¡Hola!" del celular, tocar 5 veces seguidas el título; la tele pide el PIN (`1234`) y se escribe en el celular. Después el celular muestra flechas, OK y Atrás para manejar el panel. Solapas: **Juego** (cómo se juega, sensibilidad, vidas, duración, velocidad, sonido), **Avanzado** (resto) y **Ranking**.
 - Los archivos propios se cargan con `?v=N` en `index.html` y `control.html`: subir N en cada publicación para que el navegador no use la versión vieja.
