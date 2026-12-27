@@ -516,7 +516,8 @@
     if (AJ.pedirNombre) { mostrar('fin-nombre-caja', true); tecSel = 0; pintarTeclado(); }
     else mostrar('fin-nombre-caja', false);
     ir('fin');
-    if (!AJ.pedirNombre) setTimeout(function () { if (pantalla === 'fin') confirmarNombre(); }, 2500);
+    /* si nadie escribe el nombre, se guarda como "Jugador N" y sigue solo */
+    var r0 = res; setTimeout(function () { if (pantalla === 'fin' && finRes === r0) confirmarNombre(); }, AJ.pedirNombre ? AJ.segundosNombre * 1000 : 2500);
   }
   var finRes = null;
   function confirmarNombre() {
@@ -585,7 +586,14 @@
     $('rk-tuyo').innerHTML = pos > 10 ? 'Quedaste en el puesto ' + pos + ' de ' + o.length : (pos ? '¡Quedaste en el puesto ' + pos + '!' : '');
     ir('ranking');
     clearTimeout(rkTimer);
-    rkTimer = setTimeout(function () { if (pantalla === 'ranking') ir('inicio'); }, AJ.segundosRanking * 1000);
+    /* vuelve solo al inicio, con cuenta regresiva en el botón (no hace falta que nadie lo apriete) */
+    var quedan = AJ.segundosRanking;
+    (function tic() {
+      if (pantalla !== 'ranking') return;
+      if (quedan <= 0) { ir('inicio'); return; }
+      $('b-rk-volver').innerHTML = 'Vuelve al inicio en ' + quedan + '…';
+      quedan--; rkTimer = setTimeout(tic, 1000);
+    })();
   }
 
   /* ---------- PIN (solo modo táctil) ---------- */
@@ -649,7 +657,8 @@
       f.push(sec('Al terminar'));
       f.push(bool('Pedir nombre', 'pedirNombre'));
       f.push(num('Largo máximo del nombre', 'largoNombre', 4, 16, 1));
-      f.push(num('Ranking en pantalla', 'segundosRanking', 5, 120, 5, function (v) { return v + ' s'; }));
+      f.push(num('Ranking en pantalla', 'segundosRanking', 3, 60, 1, function (v) { return v + ' s'; }));
+      f.push(num('Tiempo para escribir el nombre', 'segundosNombre', 10, 120, 5, function (v) { return v + ' s'; }));
       f.push(sec('Pantalla y sonido'));
       f.push(bool('Música durante la partida', 'musica'));
       f.push(acc('probar', 'Probar sonido', function () { SFX.record(); }));
